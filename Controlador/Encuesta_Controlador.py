@@ -6,10 +6,7 @@ from Vista.Encuesta_Vista import mostrar_datos_recibidos, error_formato_json
 # Definir el blueprint
 encuesta_bp = Blueprint('encuesta_bp', __name__)
 
-# Conexión a MongoDB Atlas
-#client = MongoClient('mongodb+srv://monstersle:<db_password>@cluster0.wtl3t.mongodb.net/')
-#db = client['nombre_de_la_base_de_datos']  # Cambia por el nombre de la base de datos
-#collection = db['nombre_de_la_coleccion']  # Cambia por el nombre de la colección
+
 
 
 # Endpoint para recibir los datos de las encuestas de KoboToolbox
@@ -20,6 +17,15 @@ def recibir_datos():
         return mostrar_datos_recibidos(datos_encuesta)
     else:
         return error_formato_json()
+    
+            # Guardar los datos en MongoDB (llamando a la función del modelo)
+        try:
+            guardar_encuesta(datos_encuesta)
+            return jsonify({'mensaje': 'Encuesta recibida y guardada correctamente en MongoDB'}), 200
+        except Exception as e:
+            return jsonify({'mensaje': f'Error al guardar la encuesta en la base de datos: {e}'}), 500
+        else:
+             return jsonify({'mensaje': 'El formato de los datos no es JSON'}), 400
 
 # Ruta de prueba para ver que el servidor esté corriendo
 @encuesta_bp.route('/')
@@ -27,4 +33,3 @@ def index():
     return 'Servidor Flask funcionando correctamente por el equipo de SiembraPacifico los mas asperos del pedazo ', 200
 
 
-#mongodb+srv://monstersle:<db_password>@cluster0.wtl3t.mongodb.net/
