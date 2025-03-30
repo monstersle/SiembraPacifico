@@ -4,7 +4,7 @@ import os
 # Conectar a MongoDB Atlas en lugar de localhost
 def conectar_bd():
     # La cadena de conexión a MongoDB Atlas
-    uri = os.getenv('MONGO_URI', 'mongodb+srv://monstersle:<db_password>@cluster0.wtl3t.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0')
+    uri = os.getenv('MONGO_URI', 'mongodb+srv://monstersle:<MongoDB26>@cluster0.wtl3t.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0')
     
     client = MongoClient(uri)
     db = client.SiembraPacifico # Nombre de la base de datos
