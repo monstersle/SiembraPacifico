@@ -22,14 +22,14 @@ class EncuestadorModel(BaseModel):
 
     def incrementar_conteo(self, cedula_encuestador, session=None):
         return self.collection.update_one(
-            {"cedula": cedula_encuestador},
+            {"cedula_encuestador": cedula_encuestador},
             {"$inc": {"conteo_encuestados": 1}},
             session=session
         )
 
     def cambiar_estado(self, cedula_encuestador, activo, session=None):
         return self.collection.update_one(
-            {"cedula": cedula_encuestador},
+            {"cedula_encuestador": cedula_encuestador},
             {"$set": {"activo": activo}},
             session=session
         )
