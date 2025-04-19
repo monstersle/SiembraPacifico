@@ -79,7 +79,7 @@ def recibir_datos():
                 "nucleo_familiar": nucleo_familiar,
                 "_attachments": datos.get("_attachments", [])
             }
-
+            # Guardar datos en MongoDB
             resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)
             
             if "error" in resultado:

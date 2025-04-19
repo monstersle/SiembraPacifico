@@ -1,9 +1,8 @@
-from config.database import get_db
+from config.database import get_db, get_fs
 from Modelo.encuestadorModel import EncuestadorModel
 from Modelo.encuestadoModel import EncuestadoModel
 from Modelo.predioModel import PredioModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
-from Modelo.gridfsModel import GridFSModel
 
 import requests
 from bson.objectid import ObjectId
@@ -15,11 +14,11 @@ class EncuestaService:
         self.encuestado_model = EncuestadoModel()
         self.predio_model = PredioModel()
         self.nf_model = NucleoFamiliarModel()
-        self.fs_model = GridFSModel()
         
         # Obtenemos la conexión a la base de datos
         self.db = get_db()
         self.client = self.db.client  # Accedemos al cliente desde la conexión
+        self.fs = get_fs()  # Obtenemos el sistema de archivos GridFS
 
     def insertar_encuesta_completa(self, datos_encuesta: dict):
         encuesta_id = None
@@ -58,37 +57,28 @@ class EncuestaService:
 
                     # 5. Actualizar contador del encuestador
                     self.encuestador_model.incrementar_conteo(cedula_encuestador, session)
+                    print(f"Encuesta insertada con ID: {encuesta_id}")
 
             # 6. Procesar imagen fuera de la transacción (GridFS no es transaccional)
             if "_attachments" in datos_encuesta and len(datos_encuesta["_attachments"]) > 0:
                 attachment = datos_encuesta["_attachments"][0]
                 image_url = attachment["download_url"]
                 filename = attachment["filename"]
-                mimetype = attachment["mimetype"]
+                
+                try:
+                    response = requests.get(image_url)
+                    response.raise_for_status() # Verificar si la descarga fue exitosa
+                    # Guardar imagen en GridFS
+                    file_id = self.fs.put(response.content, filename=filename, contentType=attachment["mimetype"])
+                    # Actualizar la encuesta con la referencia de la imagen
+                    self.encuestado_model.actualizar_por_id(
+                        encuesta_id,
+                        {"imagen_id": file_id}
+                    )
+                    print(f"Imagen guardada correctamente con ID: {file_id}")
 
-                response = requests.get(image_url)
-                response.raise_for_status()
-
-                file_id = self.fs_model.guardar_imagen(
-                    contenido=response.content,
-                    filename=filename,
-                    mimetype=mimetype
-                )
-
-                # Actualizar encuestado con el ID de la imagen
-                self.encuestado_model.actualizar_por_id(
-                    encuesta_id,
-                    {"imagen_id": file_id}
-                )
-
-            return {
-                "mensaje": "Encuesta insertada exitosamente",
-                "encuesta_id": str(encuesta_id),
-                "imagen_id": str(file_id) if file_id else None
-            }
-
-        except requests.exceptions.RequestException as e:
-            return {"error": f"Error al descargar la imagen: {str(e)}"}
+                except requests.exceptions.RequestException as e:
+                    return {"error": f"Error al descargar la imagen: {str(e)}"}
         except ValueError as ve:
             return {"error": str(ve), "tipo": "validacion"}
         except Exception as e:
