@@ -7,7 +7,7 @@ class EncuestadorService:
         self.model = EncuestadorModel()
 
     def crear_encuestador(self, data: dict):
-        cedula_encuestador = data.get("cedula")
+        cedula_encuestador = data.get("cedula_encuestador")
         if not cedula_encuestador:
             raise ValueError("La cédula es obligatoria.")
 
@@ -23,7 +23,7 @@ class EncuestadorService:
         return {"mensaje": "Encuestador creado exitosamente", "id": str(result.inserted_id)}
 
     def obtener_todos(self):
-        return list(self.model.obtener_todos())
+        return list(self.model.obtener_activos())
 
     def obtener_por_cedula(self, cedula_encuestador: str):
         resultado = self.model.buscar_por_cedula(cedula_encuestador)

@@ -13,9 +13,6 @@ class BaseModel:
     def _ensure_indexes(self):
         pass  # Las subclases deben implementar si necesitan índices adicionales
 
-
-
-
     def insertar(self, data, session=None):
         data["fecha_creacion"] = datetime.now()
         data["fecha_actualizacion"] = datetime.now()
