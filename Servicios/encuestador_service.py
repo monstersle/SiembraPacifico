@@ -7,14 +7,14 @@ class EncuestadorService:
         self.model = EncuestadorModel()
 
     def crear_encuestador(self, data: dict):
-        cedula = data.get("cedula")
-        if not cedula:
+        cedula_encuestador = data.get("cedula")
+        if not cedula_encuestador:
             raise ValueError("La cédula es obligatoria.")
 
         # Validar si ya existe.. debe ir en validator
-        existente = self.model.buscar_por_cedula(cedula)
+        existente = self.model.buscar_por_cedula(cedula_encuestador)
         if existente:
-            raise ValueError(f"Ya existe un encuestador con cédula {cedula}.")
+            raise ValueError(f"Ya existe un encuestador con cédula {cedula_encuestador}.")
 
         data.setdefault("activo", True)
         data.setdefault("conteo_encuestados", 0)
@@ -25,8 +25,8 @@ class EncuestadorService:
     def obtener_todos(self):
         return list(self.model.obtener_todos())
 
-    def obtener_por_cedula(self, cedula: str):
-        resultado = self.model.buscar_por_cedula(cedula)
+    def obtener_por_cedula(self, cedula_encuestador: str):
+        resultado = self.model.buscar_por_cedula(cedula_encuestador)
         if not resultado:
-            raise ValueError(f"No se encontró encuestador con cédula {cedula}")
+            raise ValueError(f"No se encontró encuestador con cédula {cedula_encuestador}")
         return resultado

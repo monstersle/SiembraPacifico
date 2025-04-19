@@ -35,7 +35,7 @@ class EncuestadorModel(BaseModel):
         )
 
     def buscar_por_cedula(self, cedula):
-        return self.collection.find_one({"cedula": cedula})
+        return self.collection.find_one({"cedula_encuestador": cedula})
     
     def obtener_activos(self):
         return list(self.collection.find({"activo": True}))

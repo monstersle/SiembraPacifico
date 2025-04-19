@@ -31,7 +31,7 @@ class EncuestaService:
                 with session.start_transaction():
                     # 1. Procesar encuestador
                     encuestador_data = datos_encuesta["encuestador"]
-                    cedula_encuestador = encuestador_data.get("cedula")
+                    cedula_encuestador = encuestador_data.get("cedula_encuestador")
 
                     encuestador_existente = self.encuestador_model.buscar_por_cedula(cedula_encuestador)
                     if not encuestador_existente:
