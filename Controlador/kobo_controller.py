@@ -72,7 +72,7 @@ def recibir_datos():
 
             datos_encuesta = {
                 "encuestador": {
-                    "cedula": datos.get("cedula_encuestador")
+                    "cedula_encuestador": cedula_encuestador
                 },
                 "encuestado": datos_filtrados_encuestado,
                 "predio": datos_filtrados_predio,
