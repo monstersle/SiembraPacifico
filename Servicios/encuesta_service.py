@@ -51,7 +51,7 @@ class EncuestaService:
                     predio_data["id_encuestado"] = id_encuestado
                     self.predio_model.insertar(predio_data, session)
 
-                    # 4. Procesar núcleo familiare
+                    # 4. Procesar núcleo familiares
                     for miembro in datos_encuesta.get("nucleo_familiar", []):
                         miembro["id_encuestado"] = id_encuestado
                         self.nf_model.insertar(miembro, session)
