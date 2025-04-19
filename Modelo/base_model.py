@@ -15,8 +15,22 @@ class BaseModel:
 
     def _generar_id_personalizado(self):
         current_year = datetime.now().year
-        count = self.collection.count_documents({})
-        return f"{self.id_prefix}{current_year}{str(count).zfill(4)}"
+        prefix = f"{self.id_prefix}{current_year}"
+
+        # Buscar el último ID usado que comience con el prefijo
+        ultimo = self.collection.find_one(
+            {"_id": {"$regex": f"^{prefix}"}},
+            sort=[("_id", -1)]
+        )
+
+        if ultimo:
+            ultimo_num = int(ultimo["_id"][-4:])
+            nuevo_num = ultimo_num + 1
+        else:
+            nuevo_num = 0
+
+        return f"{prefix}{str(nuevo_num).zfill(4)}"
+
 
     def insertar(self, data, session=None):
         new_id = self._generar_id_personalizado()
