@@ -1,31 +1,26 @@
+# app/models/encuestadoModel.py
+# lógica relacionada con la interacción con la base de datos MongoDB
+
 from Modelo.base_model import BaseModel
-from bson import ObjectId
-from datetime import datetime
 from pymongo import ASCENDING
 
-class FotoDocumentoModel(BaseModel):
+class EncuestadoModel(BaseModel):
     def __init__(self):
-        super().__init__("foto_documento", "FD")
-        self._ensure_indexes()
-
+        super().__init__("encuestados", "ENC")
+        
     def _ensure_indexes(self):
         self.collection.create_index(
-            [("_id", ASCENDING)],
-            name="idx_id_encuestado"
+            [("numero_documento", ASCENDING)],
+            unique=True,
+            name="idx_numero_documento"
+        )
+        self.collection.create_index(
+            [("cedula_encuestador", ASCENDING)],
+            name="idx_cedula_encuestador"
         )
 
-    def guardar_fotos(self, id_encuestado, foto_delantera, foto_trasera):
-        """
-        Guarda o actualiza las fotos asociadas a un encuestado.
-        """
-        self.collection.update_one(
-            {"_id": ObjectId(id_encuestado)},
-            {
-                "$set": {
-                    "foto_delantera": foto_delantera,
-                    "foto_trasera": foto_trasera,
-                    "fecha_actualizacion": datetime.utcnow()
-                }
-            },
-            upsert=True
-        )
+    def buscar_por_numero_documento(self, numero_documento):
+        return self.collection.find_one({"numero_documento": numero_documento})
+    
+    def buscar_por_encuestador(self, id_encuestador):
+        return list(self.collection.find({"cedula_encuestador": id_encuestador}))
