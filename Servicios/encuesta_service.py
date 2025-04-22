@@ -1,3 +1,4 @@
+from flask import jsonify
 from config.database import get_db, get_fs
 from Modelo.encuestadorModel import EncuestadorModel
 from Modelo.encuestadoModel import EncuestadoModel
@@ -6,6 +7,7 @@ from Modelo.nucleo_familiarModel import NucleoFamiliarModel
 
 import requests
 from bson.objectid import ObjectId
+from bson.binary import Binary
 
 class EncuestaService:
     def __init__(self):
@@ -18,7 +20,7 @@ class EncuestaService:
         # Obtenemos la conexión a la base de datos
         self.db = get_db()
         self.client = self.db.client  # Accedemos al cliente desde la conexión
-        self.fs = get_fs()  # Obtenemos el sistema de archivos GridFS
+        self.fdoc =self.db["imagenes"] # Obtenemos el sistema de archivos GridFS
 
     def insertar_encuesta_completa(self, datos_encuesta: dict):
         encuesta_id = None
@@ -33,7 +35,7 @@ class EncuestaService:
                     cedula_encuestador = encuestador_data.get("cedula_encuestador")
 
                     encuestador_existente = self.encuestador_model.buscar_por_cedula(cedula_encuestador)
-                    if not encuestador_existente: #Aqui tengo el error
+                    if not encuestador_existente: #No es necesario
                         raise ValueError(f"El encuestador con cédula {cedula_encuestador} no está registrado.")
                     
                     id_encuestador = encuestador_existente["_id"]
@@ -59,7 +61,7 @@ class EncuestaService:
                     self.encuestador_model.incrementar_conteo(cedula_encuestador, session)
                     print(f"Encuesta insertada con ID: {encuesta_id}")
 
-            # 6. Procesar imagen fuera de la transacción (GridFS no es transaccional)
+            # 6. Procesar imagen fuera de la transacción con BinData
             if "_attachments" in datos_encuesta and len(datos_encuesta["_attachments"]) > 0:
                 attachment = datos_encuesta["_attachments"][0]
                 image_url = attachment["download_url"]
@@ -68,18 +70,29 @@ class EncuestaService:
                 try:
                     response = requests.get(image_url)
                     response.raise_for_status() # Verificar si la descarga fue exitosa
-                    # Guardar imagen en GridFS
-                    file_id = self.fs.put(response.content, filename=filename, contentType=attachment["mimetype"])
+                    # Guardar imagen en imagenes
+                    imagen_doc = {
+                        "filename": filename,
+                        "contentType": attachment["mimetype"],
+                        "data": Binary(response.content),
+                        "persona_id": encuesta_id
+                        }
+                    imagen_id = self.fdoc.insert_one(imagen_doc).inserted_id
+
                     # Actualizar la encuesta con la referencia de la imagen
                     self.encuestado_model.actualizar_por_id(
                         encuesta_id,
                         {"imagen_id": file_id}
                     )
-                    print(f"Imagen guardada correctamente con ID: {file_id}")
-
+                    
+                    self.encuestado_model.actualizar_por_id({"_id": encuesta_id}, {"$set": {"imagen_id": imagen_id}})
+                    return jsonify({
+                        "message": "Datos filtrados y imagen almacenados correctamente",
+                        "encuesta_id": str(encuesta_id),
+                        "imagen_id": str(imagen_id)
+                        }), 200
                 except requests.exceptions.RequestException as e:
-                    return {"error": f"Error al descargar la imagen: {str(e)}"}
-        except ValueError as ve:
-            return {"error": str(ve), "tipo": "validacion"}
+                        return jsonify({"error": "Error al descargar la imagen", "detalle": str(e)}), 500
+
         except Exception as e:
             return {"error": f"Error interno al procesar encuesta: {str(e)}", "tipo": "servidor"}

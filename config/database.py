@@ -1,7 +1,6 @@
 import os
 from dotenv import load_dotenv
 from pymongo import MongoClient
-import gridfs
 
 load_dotenv()
 
@@ -23,7 +22,6 @@ class MongoDB:
             self.client = MongoClient(os.getenv("MONGO_URI"))
             self.client.admin.command('ping')  # Test connection
             self.db = self.client[os.getenv("MONGO_DB_NAME")]
-            self.fs = gridfs.GridFS(self.db)
             print("✅ Conexión a MongoDB establecida")
         except Exception as e:
             print(f"❌ Error conectando a MongoDB: {e}")
@@ -32,8 +30,6 @@ class MongoDB:
     def get_db(self):
         return self.db
     
-    def get_fs(self):
-        return self.fs
     
     def close_db(self):
         if self.client:
@@ -43,4 +39,3 @@ class MongoDB:
 # Instancia global
 mongo = MongoDB()
 get_db = mongo.get_db  # Función de conveniencia
-get_fs = mongo.get_fs  # Función de conveniencia
