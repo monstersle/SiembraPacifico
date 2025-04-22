@@ -70,20 +70,45 @@ class EncuestaService:
             
             def obtener_imagen_binaria(url):
                 try:
-                    attachment = next((a for a in adjuntos if a["download_url"] == url), None)
-                    if not attachment:
+                    if not url or not isinstance(url, str):
+                        print(f"URL inválida: {url}, tipo: {type(url)}")
                         return None
-                    response = requests.get(url)
+            
+                    # Buscar el adjunto correspondiente a la URL o nombre de archivo
+                    attachment = None
+                    for a in adjuntos:
+                        # Verificar si la URL coincide con la URL de descarga
+                        if a.get("download_url") == url:
+                            attachment = a
+                            break
+                
+                        # Si no hay coincidencia directa, verificar si coincide con el nombre del archivo
+                        # (por si 'url' contiene solo el nombre del archivo)
+                        if url in a.get("filename", ""):
+                            attachment = a
+                            break
+                
+                    if not attachment:
+                        print(f"No se encontró adjunto para: {url}")
+                        return None
+            
+                    # Obtener la URL de descarga real
+                    download_url = attachment.get("download_url")
+                    if not download_url:
+                        print(f"No hay URL de descarga en el adjunto: {attachment}")
+                        return None
+            
+                    response = requests.get(download_url)
                     response.raise_for_status()
                     return {
                         "filename": attachment["filename"],
                         "contentType": attachment["mimetype"],
                         "data": Binary(response.content)
-                        }    
+                    }    
                 except Exception as e:
                     print(f"Error al descargar imagen desde {url}: {e}")
                     return None
-            
+    
             foto_delantera = obtener_imagen_binaria(foto_delantera_url) if foto_delantera_url else None
             foto_trasera = obtener_imagen_binaria(foto_trasera_url) if foto_trasera_url else None
             

@@ -42,8 +42,8 @@ def recibir_datos():
         
         #Mapeo de la foto del documento
         
-        foto_delantera_url = datos.get("group_si4by02/foto_delantera"),
-        foto_trasera_url = datos.get("group_si4by02/foto_trasera")
+        foto_delantera_url = datos.get("group_zm3rr83/group_si4by02/foto_delantera")
+        foto_trasera_url = datos.get("group_zm3rr83/group_si4by02/foto_trasera")
     
         
 
