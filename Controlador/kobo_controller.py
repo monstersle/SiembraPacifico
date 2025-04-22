@@ -39,6 +39,13 @@ def recibir_datos():
             "correo_encuestado": datos.get("group_zm3rr83/correo_encuestado"),
             "num_integrantes": datos.get("group_zm3rr83/num_integrantes"),
         }
+        
+        #Mapeo de la foto del documento
+        
+        foto_delantera_url = datos.get("group_si4by02/foto_delantera"),
+        foto_trasera_url = datos.get("group_si4by02/foto_trasera")
+    
+        
 
         # Mapeo del predio
         ubicacion_raw = datos.get("group_sp9ki08/ubicacion_predio", "").split()
@@ -77,7 +84,9 @@ def recibir_datos():
                 "encuestado": datos_filtrados_encuestado,
                 "predio": datos_filtrados_predio,
                 "nucleo_familiar": nucleo_familiar,
-                "_attachments": datos.get("_attachments", [])
+                "_attachments": datos.get("_attachments", []),
+                "foto_delantera_url": foto_delantera_url,
+                "foto_trasera_url": foto_trasera_url
             }
             # Guardar datos en MongoDB
             resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)

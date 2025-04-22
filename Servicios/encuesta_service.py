@@ -1,9 +1,10 @@
 from flask import jsonify
-from config.database import get_db, get_fs
+from config.database import get_db
 from Modelo.encuestadorModel import EncuestadorModel
 from Modelo.encuestadoModel import EncuestadoModel
 from Modelo.predioModel import PredioModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
+from Modelo.foto_documentoModel import FotoDocumentoModel
 
 import requests
 from bson.objectid import ObjectId
@@ -16,6 +17,7 @@ class EncuestaService:
         self.encuestado_model = EncuestadoModel()
         self.predio_model = PredioModel()
         self.nf_model = NucleoFamiliarModel()
+        self.foto_documento_model = FotoDocumentoModel()
         
         # Obtenemos la conexión a la base de datos
         self.db = get_db()
@@ -61,38 +63,32 @@ class EncuestaService:
                     self.encuestador_model.incrementar_conteo(cedula_encuestador, session)
                     print(f"Encuesta insertada con ID: {encuesta_id}")
 
-            # 6. Procesar imagen fuera de la transacción con BinData
-            if "_attachments" in datos_encuesta and len(datos_encuesta["_attachments"]) > 0:
-                attachment = datos_encuesta["_attachments"][0]
-                image_url = attachment["download_url"]
-                filename = attachment["filename"]
-                
+            # 6. Procesar imágenes del documento (delantera y trasera)
+            foto_delantera_url = datos_encuesta.get("foto_delantera_url")
+            foto_trasera_url = datos_encuesta.get("foto_trasera_url")
+            adjuntos = datos_encuesta.get("_attachments", [])
+            
+            def obtener_imagen_binaria(url):
                 try:
-                    response = requests.get(image_url)
-                    response.raise_for_status() # Verificar si la descarga fue exitosa
-                    # Guardar imagen en imagenes
-                    imagen_doc = {
-                        "filename": filename,
+                    attachment = next((a for a in adjuntos if a["download_url"] == url), None)
+                    if not attachment:
+                        return None
+                    response = requests.get(url)
+                    response.raise_for_status()
+                    return {
+                        "filename": attachment["filename"],
                         "contentType": attachment["mimetype"],
-                        "data": Binary(response.content),
-                        "persona_id": encuesta_id
-                        }
-                    imagen_id = self.fdoc.insert_one(imagen_doc).inserted_id
-
-                    # Actualizar la encuesta con la referencia de la imagen
-                    self.encuestado_model.actualizar_por_id(
-                        encuesta_id,
-                        {"imagen_id": file_id}
-                    )
-                    
-                    self.encuestado_model.actualizar_por_id({"_id": encuesta_id}, {"$set": {"imagen_id": imagen_id}})
-                    return jsonify({
-                        "message": "Datos filtrados y imagen almacenados correctamente",
-                        "encuesta_id": str(encuesta_id),
-                        "imagen_id": str(imagen_id)
-                        }), 200
-                except requests.exceptions.RequestException as e:
-                        return jsonify({"error": "Error al descargar la imagen", "detalle": str(e)}), 500
-
+                        "data": Binary(response.content)
+                        }    
+                except Exception as e:
+                    print(f"Error al descargar imagen desde {url}: {e}")
+                    return None
+            
+            foto_delantera = obtener_imagen_binaria(foto_delantera_url) if foto_delantera_url else None
+            foto_trasera = obtener_imagen_binaria(foto_trasera_url) if foto_trasera_url else None
+            
+            if foto_delantera or foto_trasera:
+                self.foto_documento_model.guardar_fotos(id_encuestado, foto_delantera, foto_trasera)
+            
         except Exception as e:
             return {"error": f"Error interno al procesar encuesta: {str(e)}", "tipo": "servidor"}

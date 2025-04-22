@@ -30,7 +30,6 @@ class MongoDB:
     def get_db(self):
         return self.db
     
-    
     def close_db(self):
         if self.client:
             self.client.close()
