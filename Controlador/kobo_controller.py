@@ -95,10 +95,12 @@ def recibir_datos():
                 if resultado.get("tipo") == "validacion":
                     return jsonify(resultado), 400
                 else:
+                    print("linea 79")
                     return jsonify(resultado), 500
                     
             return jsonify(resultado), 201
     except Exception as e:
+        print("linea 103")
         return jsonify({"error": "Error interno del servidor", "detalles": str(e)}), 500
 
 # Ruta de prueba para ver que el servidor esté corriendo

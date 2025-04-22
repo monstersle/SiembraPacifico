@@ -17,6 +17,7 @@ def crear_encuestador():
     except ValueError as ve:
         return jsonify({"error": str(ve)}), 400
     except Exception as e:
+        print("linea 20")
         return jsonify({"error": "Error interno del servidor", "detalles": str(e)}), 500
 
 @encuestador_bp.route("/encuestadores", methods=["GET"])
@@ -25,6 +26,7 @@ def listar_encuestadores():
         lista = encuestador_service.obtener_todos()
         return jsonify(lista), 200
     except Exception as e:
+        print("linea 29")
         return jsonify({"error": str(e)}), 500
 
 @encuestador_bp.route("/encuestadores/<cedula_encuestador>", methods=["GET"])
@@ -35,4 +37,5 @@ def obtener_encuestador_por_cedula(cedula_encuestador):
     except ValueError as ve:
         return jsonify({"error": str(ve)}), 404
     except Exception as e:
+        print("linea 40")
         return jsonify({"error": str(e)}), 500
