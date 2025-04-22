@@ -73,7 +73,7 @@ class EncuestaService:
                     if not url or not isinstance(url, str):
                         print(f"URL inválida: {url}, tipo: {type(url)}")
                         return None
-            
+                        
                     # Buscar el adjunto correspondiente a la URL o nombre de archivo
                     attachment = None
                     for a in adjuntos:
@@ -81,24 +81,28 @@ class EncuestaService:
                         if a.get("download_url") == url:
                             attachment = a
                             break
-                
+                            
                         # Si no hay coincidencia directa, verificar si coincide con el nombre del archivo
-                        # (por si 'url' contiene solo el nombre del archivo)
                         if url in a.get("filename", ""):
                             attachment = a
                             break
-                
+                            
                     if not attachment:
                         print(f"No se encontró adjunto para: {url}")
                         return None
-            
+                        
                     # Obtener la URL de descarga real
                     download_url = attachment.get("download_url")
                     if not download_url:
                         print(f"No hay URL de descarga en el adjunto: {attachment}")
                         return None
-            
-                    response = requests.get(download_url)
+                    
+                    # Añadir autenticación a la solicitud
+                    headers = {
+                        "Authorization": "Token 1e200d4b8bad02603809398b57b58cbb5341a203" 
+                    }
+                    
+                    response = requests.get(download_url, headers=headers)
                     response.raise_for_status()
                     return {
                         "filename": attachment["filename"],
@@ -108,7 +112,7 @@ class EncuestaService:
                 except Exception as e:
                     print(f"Error al descargar imagen desde {url}: {e}")
                     return None
-    
+        
             foto_delantera = obtener_imagen_binaria(foto_delantera_url) if foto_delantera_url else None
             foto_trasera = obtener_imagen_binaria(foto_trasera_url) if foto_trasera_url else None
             
