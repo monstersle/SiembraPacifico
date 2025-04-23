@@ -68,7 +68,7 @@ class EncuestaService:
             foto_trasera_url = datos_encuesta.get("foto_trasera_url")
             adjuntos = datos_encuesta.get("_attachments", [])
             
-            def obtener_imagen_binaria(url):
+            def obtener_imagen_binaria(url, adjuntos):
                 try:
                     if not url or not isinstance(url, str):
                         print(f"URL inválida: {url}, tipo: {type(url)}")
@@ -78,12 +78,7 @@ class EncuestaService:
                     attachment = None
                     for a in adjuntos:
                         # Verificar si la URL coincide con la URL de descarga
-                        if a.get("download_url") == url:
-                            attachment = a
-                            break
-                            
-                        # Si no hay coincidencia directa, verificar si coincide con el nombre del archivo
-                        if url in a.get("filename", ""):
+                        if url in a.get("filename", "") or url == a.get("download_url"):
                             attachment = a
                             break
                             
@@ -99,9 +94,10 @@ class EncuestaService:
                     
                     # Añadir autenticación a la solicitud
                     headers = {
-                        "Authorization": "Token 1e200d4b8bad02603809398b57b58cbb5341a203" 
+                        "Authorization": "Token 1e200d4b8bad02603809398b57b58cbb5341a203Í"  # Reemplaza con tu token real
                     }
                     
+                    print(f"Intentando descargar desde: {download_url}")
                     response = requests.get(download_url, headers=headers)
                     response.raise_for_status()
                     return {
@@ -113,9 +109,9 @@ class EncuestaService:
                     print(f"Error al descargar imagen desde {url}: {e}")
                     return None
         
-            foto_delantera = obtener_imagen_binaria(foto_delantera_url) if foto_delantera_url else None
-            foto_trasera = obtener_imagen_binaria(foto_trasera_url) if foto_trasera_url else None
-            
+            foto_delantera = obtener_imagen_binaria(foto_delantera_url, adjuntos) if foto_delantera_url else None
+            foto_trasera = obtener_imagen_binaria(foto_trasera_url, adjuntos) if foto_trasera_url else None
+                        
             if foto_delantera or foto_trasera:
                 self.foto_documento_model.guardar_fotos(id_encuestado, foto_delantera, foto_trasera)
             
