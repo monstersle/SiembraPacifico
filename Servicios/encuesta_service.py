@@ -100,14 +100,9 @@ class EncuestaService:
                     print(f"Intentando descargar desde: {download_url}")
                     response = requests.get(download_url, headers=headers)
                     response.raise_for_status()
-                    return {
-                        "filename": attachment["filename"],
-                        "contentType": attachment["mimetype"],
-                        "data": Binary(response.content)
-                    }    
+                    return {"success": True, "encuesta_id": str(encuesta_id)}  
                 except Exception as e:
-                    print(f"Error al descargar imagen desde {url}: {e}")
-                    return None
+                    return {"error": f"Error interno al procesar encuesta: {str(e)}", "tipo": "servidor"}
         
             foto_delantera = obtener_imagen_binaria(foto_delantera_url, adjuntos) if foto_delantera_url else None
             foto_trasera = obtener_imagen_binaria(foto_trasera_url, adjuntos) if foto_trasera_url else None
