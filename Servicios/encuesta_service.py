@@ -94,7 +94,7 @@ class EncuestaService:
                     
                     # Añadir autenticación a la solicitud
                     headers = {
-                        "Authorization": "Token 1e200d4b8bad02603809398b57b58cbb5341a203Í"  # Reemplaza con tu token real
+                        "Authorization": "Token 1e200d4b8bad02603809398b57b58cbb5341a203"  # Reemplaza con tu token real
                     }
                     
                     print(f"Intentando descargar desde: {download_url}")
