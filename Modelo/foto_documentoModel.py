@@ -1,6 +1,6 @@
 from Modelo.base_model import BaseModel
 from bson import ObjectId
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from pymongo import ASCENDING
 
 class FotoDocumentoModel(BaseModel):
@@ -14,18 +14,16 @@ class FotoDocumentoModel(BaseModel):
             name="idx_id_encuestado"
         )
 
-    def guardar_fotos(self, id_encuestado, foto_delantera, foto_trasera):
+    def crear_foto_documento(self, id_encuestado, s3_url_delantera, s3_url_trasera):
         """
-        Guarda o actualiza las fotos asociadas a un encuestado.
+        Crea un nuevo documento de fotos y retorna su ID.
         """
-        self.collection.update_one(
-            {"_id": ObjectId(id_encuestado)},
-            {
-                "$set": {
-                    "foto_delantera": foto_delantera,
-                    "foto_trasera": foto_trasera,
-                    "fecha_actualizacion": datetime.utcnow()
-                }
-            },
-            upsert=True
-        )
+        foto_data = {
+            "persona_id": ObjectId(id_encuestado),
+            "foto_delantera": s3_url_delantera,
+            "foto_trasera": s3_url_trasera,
+            "fecha_creacion": datetime.now(timedelta(hours=-5)),
+            "fecha_actualizacion": datetime.now(timedelta(hours=-5))
+        }
+        result = self.collection.insert_one(foto_data)
+        return str(result.inserted_id)

@@ -1,14 +1,19 @@
-from flask import jsonify
+import os
+from Servicios.imagen_service import ImagenService
 from config.database import get_db
 from Modelo.encuestadorModel import EncuestadorModel
 from Modelo.encuestadoModel import EncuestadoModel
 from Modelo.predioModel import PredioModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
 from Modelo.foto_documentoModel import FotoDocumentoModel
+from dotenv import load_dotenv
 
 import requests
 from bson.objectid import ObjectId
 from bson.binary import Binary
+
+
+load_dotenv()
 
 class EncuestaService:
     def __init__(self):
@@ -18,18 +23,18 @@ class EncuestaService:
         self.predio_model = PredioModel()
         self.nf_model = NucleoFamiliarModel()
         self.foto_documento_model = FotoDocumentoModel()
+        self.imagen_service = ImagenService()
         
         # Obtenemos la conexión a la base de datos
         self.db = get_db()
-        self.client = self.db.client  # Accedemos al cliente desde la conexión
-        self.fdoc =self.db["imagenes"] # Obtenemos el sistema de archivos GridFS
+        self.client = self.db.client  # Acceder al cliente desde la conexión
 
     def insertar_encuesta_completa(self, datos_encuesta: dict):
         encuesta_id = None
         file_id = None
 
         try:
-            # Iniciamos sesión para la transacción
+            # Iniciamos la sesión para la transacción
             with self.client.start_session() as session:
                 with session.start_transaction():
                     # 1. Procesar encuestador
@@ -37,7 +42,7 @@ class EncuestaService:
                     cedula_encuestador = encuestador_data.get("cedula_encuestador")
 
                     encuestador_existente = self.encuestador_model.buscar_por_cedula(cedula_encuestador)
-                    if not encuestador_existente: #No es necesario
+                    if not encuestador_existente: #No sera necesario
                         raise ValueError(f"El encuestador con cédula {cedula_encuestador} no está registrado.")
                     
                     id_encuestador = encuestador_existente["_id"]
@@ -48,6 +53,16 @@ class EncuestaService:
                     res_encuestado = self.encuestado_model.insertar(encuestado_data, session)
                     id_encuestado = res_encuestado.inserted_id
                     encuesta_id = id_encuestado
+                    
+                    # Procesar imágenes del documento del encuestado
+                    foto_delantera_data = datos_encuesta.get("foto_delantera_data")
+                    foto_trasera_data = datos_encuesta.get("foto_trasera_data")
+                    self.imagen_service.procesar_documento_encuestado(
+                        encuestado_id=id_encuestado,
+                        foto_delantera_data=foto_delantera_data,
+                        foto_trasera_data=foto_trasera_data
+                    )
+
 
                     # 3. Procesar predio
                     predio_data = datos_encuesta["predio"]
@@ -63,52 +78,5 @@ class EncuestaService:
                     self.encuestador_model.incrementar_conteo(cedula_encuestador, session)
                     print(f"Encuesta insertada con ID: {encuesta_id}")
 
-            # 6. Procesar imágenes del documento (delantera y trasera)
-            foto_delantera_url = datos_encuesta.get("foto_delantera_url")
-            foto_trasera_url = datos_encuesta.get("foto_trasera_url")
-            adjuntos = datos_encuesta.get("_attachments", [])
-            
-            def obtener_imagen_binaria(url, adjuntos):
-                try:
-                    if not url or not isinstance(url, str):
-                        print(f"URL inválida: {url}, tipo: {type(url)}")
-                        return None
-                        
-                    # Buscar el adjunto correspondiente a la URL o nombre de archivo
-                    attachment = None
-                    for a in adjuntos:
-                        # Verificar si la URL coincide con la URL de descarga
-                        if url in a.get("filename", "") or url == a.get("download_url"):
-                            attachment = a
-                            break
-                            
-                    if not attachment:
-                        print(f"No se encontró adjunto para: {url}")
-                        return None
-                        
-                    # Obtener la URL de descarga real
-                    download_url = attachment.get("download_url")
-                    if not download_url:
-                        print(f"No hay URL de descarga en el adjunto: {attachment}")
-                        return None
-                    
-                    # Añadir autenticación a la solicitud
-                    headers = {
-                        "Authorization": "Token 1e200d4b8bad02603809398b57b58cbb5341a203Í"  # Reemplaza con tu token real
-                    }
-                    
-                    print(f"Intentando descargar desde: {download_url}")
-                    response = requests.get(download_url, headers=headers)
-                    response.raise_for_status()
-                    return {"success": True, "encuesta_id": str(encuesta_id)}  
-                except Exception as e:
-                    return {"error": f"Error interno al procesar encuesta: {str(e)}", "tipo": "servidor"}
-        
-            foto_delantera = obtener_imagen_binaria(foto_delantera_url, adjuntos) if foto_delantera_url else None
-            foto_trasera = obtener_imagen_binaria(foto_trasera_url, adjuntos) if foto_trasera_url else None
-                        
-            if foto_delantera or foto_trasera:
-                self.foto_documento_model.guardar_fotos(id_encuestado, foto_delantera, foto_trasera)
-            
         except Exception as e:
             return {"error": f"Error interno al procesar encuesta: {str(e)}", "tipo": "servidor"}

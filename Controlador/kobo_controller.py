@@ -4,6 +4,7 @@ from Servicios.encuesta_service import EncuestaService
 from pymongo import MongoClient
 from flask import Blueprint, request, jsonify
 import json
+import requests
 
 # Definir el blueprint
 encuesta_bp = Blueprint('encuesta_bp', __name__)
@@ -40,12 +41,13 @@ def recibir_datos():
             "num_integrantes": datos.get("group_zm3rr83/num_integrantes"),
         }
         
-        #Mapeo de la foto del documento
-        
+        #Mapeo  URLs de las fotos del documento
         foto_delantera_url = datos.get("group_zm3rr83/group_si4by02/foto_delantera")
         foto_trasera_url = datos.get("group_zm3rr83/group_si4by02/foto_trasera")
-    
         
+        # Descargar el contenido binario de las imágenes y las luego las pasa al servicio
+        foto_delantera_data = requests.get(foto_delantera_url).content if foto_delantera_url else None
+        foto_trasera_data = requests.get(foto_trasera_url).content if foto_trasera_url else None
 
         # Mapeo del predio
         ubicacion_raw = datos.get("group_sp9ki08/ubicacion_predio", "").split()
@@ -84,12 +86,13 @@ def recibir_datos():
                 "encuestado": datos_filtrados_encuestado,
                 "predio": datos_filtrados_predio,
                 "nucleo_familiar": nucleo_familiar,
-                "_attachments": datos.get("_attachments", []),
-                "foto_delantera_url": foto_delantera_url,
-                "foto_trasera_url": foto_trasera_url
+                #"_attachments": datos.get("_attachments", []),
+                "foto_delantera_data": foto_delantera_data,
+                "foto_trasera_data": foto_trasera_data
             }
             # Guardar datos en MongoDB
             resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)
+            
             
             if "error" in resultado:
                 if resultado.get("tipo") == "validacion":
