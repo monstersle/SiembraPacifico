@@ -1,9 +1,8 @@
 #servicios/imagen_service.py
-import requests
 from os.path import basename
 from Modelo.foto_documentoModel import FotoDocumentoModel
 from Utiles.subir_fotos import S3Uploader
-from config.database import get_db
+#from config.database import get_db
 
 class ImagenService:
     def __init__(self):

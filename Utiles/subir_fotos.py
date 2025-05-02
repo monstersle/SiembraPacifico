@@ -1,6 +1,6 @@
 # subir_fotos.py
 
-from bucket import get_s3_client, get_bucket_name, get_s3_region
+from Utiles.bucket import get_s3_client, get_bucket_name, get_s3_region
 from botocore.exceptions import ClientError
 
 class S3Uploader:
