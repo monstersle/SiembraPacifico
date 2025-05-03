@@ -42,12 +42,12 @@ def recibir_datos():
         }
         
         #Mapeo  URLs de las fotos del documento
-        foto_delantera_url = datos.get("group_zm3rr83/group_si4by02/foto_delantera")
-        foto_trasera_url = datos.get("group_zm3rr83/group_si4by02/foto_trasera")
+        #foto_delantera_url = datos.get("group_zm3rr83/group_si4by02/foto_delantera")
+        #foto_trasera_url = datos.get("group_zm3rr83/group_si4by02/foto_trasera")
         
         # Descargar el contenido binario de las imágenes y las luego las pasa al servicio
-        foto_delantera_data = requests.get(foto_delantera_url).content if foto_delantera_url else None
-        foto_trasera_data = requests.get(foto_trasera_url).content if foto_trasera_url else None
+        #foto_delantera_data = requests.get(foto_delantera_url).content if foto_delantera_url else None
+        #foto_trasera_data = requests.get(foto_trasera_url).content if foto_trasera_url else None
 
         # Mapeo del predio
         ubicacion_raw = datos.get("group_sp9ki08/ubicacion_predio", "").split()
@@ -63,52 +63,21 @@ def recibir_datos():
 
         # Mapeo del núcleo familiar
         nucleo_familiar = []
-
-        # Verificar si existe la clave group_zm3rr83/group_bz3ok18
-        if "group_zm3rr83/group_bz3ok18" in datos:
-            # Si es una lista (múltiples integrantes)
-            if isinstance(datos["group_zm3rr83/group_bz3ok18"], list):
-                for integrante in datos["group_zm3rr83/group_bz3ok18"]:
-                    nucleo_familiar.append({
-                        "tipo_integrante": integrante.get("tipo_integrante"),
-                        "otro_tipo_integrante": integrante.get("otro_tipo_integrante"),
-                        "sexo_integrante": integrante.get("sexo_integrante"),
-                        "edad_integrante": integrante.get("edad_integrante"),
-                        "leer_escribir": integrante.get("leer_escribir"),
-                        "nivel_escolaridad": integrante.get("nivel_escolaridad"),
-                        "estudia_actualmente": integrante.get("estudia_actualmente"),
-                        "recibe_ingreso": integrante.get("recibe_ingreso"),
-                        "tiene_discapacidad": integrante.get("tiene_discapacidad"),
-                        "grupo_etnico": integrante.get("grupo_etnico"),
-                        "ocupacion_actual": integrante.get("ocupacion_actual")
-                    })
-            # Si es un diccionario (un solo integrante)
-            elif isinstance(datos["group_zm3rr83/group_bz3ok18"], dict):
-                integrante = datos["group_zm3rr83/group_bz3ok18"]
+        if "group_zm3rr83/group_bz3ok18" in datos and isinstance(datos["group_zm3rr83/group_bz3ok18"], list):
+            for integrante in datos["group_zm3rr83/group_bz3ok18"]:
                 nucleo_familiar.append({
-                    "tipo_integrante": integrante.get("tipo_integrante"),
-                    "otro_tipo_integrante": integrante.get("otro_tipo_integrante"),
-                    "sexo_integrante": integrante.get("sexo_integrante"),
-                    "edad_integrante": integrante.get("edad_integrante"),
-                    "leer_escribir": integrante.get("leer_escribir"),
-                    "nivel_escolaridad": integrante.get("nivel_escolaridad"),
-                    "estudia_actualmente": integrante.get("estudia_actualmente"),
-                    "recibe_ingreso": integrante.get("recibe_ingreso"),
-                    "tiene_discapacidad": integrante.get("tiene_discapacidad"),
-                    "grupo_etnico": integrante.get("grupo_etnico"),
-                    "ocupacion_actual": integrante.get("ocupacion_actual")
+                    "tipo_integrante": integrante.get("group_zm3rr83/group_bz3ok18/tipo_integrante"),
+                    "otro_tipo_integrante": integrante.get("group_zm3rr83/group_bz3ok18/otro_tipo_integrante"),
+                    "sexo_integrante": integrante.get("group_zm3rr83/group_bz3ok18/sexo_integrante"),
+                    "edad_integrante": integrante.get("group_zm3rr83/group_bz3ok18/edad_integrante"),
+                    "leer_escribir": integrante.get("group_zm3rr83/group_bz3ok18/leer_escribir"),
+                    "nivel_escolaridad": integrante.get("group_zm3rr83/group_bz3ok18/nivel_escolaridad"),
+                    "estudia_actualmente": integrante.get("group_zm3rr83/group_bz3ok18/estudia_actualmente"),
+                    "recibe_ingreso": integrante.get("group_zm3rr83/group_bz3ok18/recibe_ingreso"),
+                    "tiene_discapacidad": integrante.get("group_zm3rr83/group_bz3ok18/tiene_discapacidad"),
+                    "grupo_etnico": integrante.get("group_zm3rr83/group_bz3ok18/grupo_etnico"),
+                    "ocupacion_actual": integrante.get("group_zm3rr83/group_bz3ok18/ocupacion_actual")
                 })
-            # Si los datos están aplanados (otra posible estructura)
-            else:
-                # Crear un diccionario para almacenar los valores
-                integrante = {}
-                for key, value in datos.items():
-                    if key.startswith("group_zm3rr83/group_bz3ok18/"):
-                        campo = key.replace("group_zm3rr83/group_bz3ok18/", "")
-                        integrante[campo] = value
-                
-                if integrante:  # Solo si encontramos algún dato
-                    nucleo_familiar.append(integrante)
 
             datos_encuesta = {
                 "encuestador": {
@@ -118,8 +87,8 @@ def recibir_datos():
                 "predio": datos_filtrados_predio,
                 "nucleo_familiar": nucleo_familiar,
                 #"_attachments": datos.get("_attachments", []),
-                "foto_delantera_data": foto_delantera_data,
-                "foto_trasera_data": foto_trasera_data
+                #"foto_delantera_data": foto_delantera_data,
+                #"foto_trasera_data": foto_trasera_data
             }
             # Guardar datos en MongoDB
             resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)
