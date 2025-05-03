@@ -63,21 +63,52 @@ def recibir_datos():
 
         # Mapeo del núcleo familiar
         nucleo_familiar = []
-        if "group_zm3rr83/group_bz3ok18" in datos and isinstance(datos["group_zm3rr83/group_bz3ok18"], list):
-            for integrante in datos["group_zm3rr83/group_bz3ok18"]:
+
+        # Verificar si existe la clave group_zm3rr83/group_bz3ok18
+        if "group_zm3rr83/group_bz3ok18" in datos:
+            # Si es una lista (múltiples integrantes)
+            if isinstance(datos["group_zm3rr83/group_bz3ok18"], list):
+                for integrante in datos["group_zm3rr83/group_bz3ok18"]:
+                    nucleo_familiar.append({
+                        "tipo_integrante": integrante.get("tipo_integrante"),
+                        "otro_tipo_integrante": integrante.get("otro_tipo_integrante"),
+                        "sexo_integrante": integrante.get("sexo_integrante"),
+                        "edad_integrante": integrante.get("edad_integrante"),
+                        "leer_escribir": integrante.get("leer_escribir"),
+                        "nivel_escolaridad": integrante.get("nivel_escolaridad"),
+                        "estudia_actualmente": integrante.get("estudia_actualmente"),
+                        "recibe_ingreso": integrante.get("recibe_ingreso"),
+                        "tiene_discapacidad": integrante.get("tiene_discapacidad"),
+                        "grupo_etnico": integrante.get("grupo_etnico"),
+                        "ocupacion_actual": integrante.get("ocupacion_actual")
+                    })
+            # Si es un diccionario (un solo integrante)
+            elif isinstance(datos["group_zm3rr83/group_bz3ok18"], dict):
+                integrante = datos["group_zm3rr83/group_bz3ok18"]
                 nucleo_familiar.append({
-                    "tipo_integrante": integrante.get("group_zm3rr83/group_bz3ok18/tipo_integrante"),
-                    "otro_tipo_integrante": integrante.get("group_zm3rr83/group_bz3ok18/otro_tipo_integrante"),
-                    "sexo_integrante": integrante.get("group_zm3rr83/group_bz3ok18/sexo_integrante"),
-                    "edad_integrante": integrante.get("group_zm3rr83/group_bz3ok18/edad_integrante"),
-                    "leer_escribir": integrante.get("group_zm3rr83/group_bz3ok18/leer_escribir"),
-                    "nivel_escolaridad": integrante.get("group_zm3rr83/group_bz3ok18/nivel_escolaridad"),
-                    "estudia_actualmente": integrante.get("group_zm3rr83/group_bz3ok18/estudia_actualmente"),
-                    "recibe_ingreso": integrante.get("group_zm3rr83/group_bz3ok18/recibe_ingreso"),
-                    "tiene_discapacidad": integrante.get("group_zm3rr83/group_bz3ok18/tiene_discapacidad"),
-                    "grupo_etnico": integrante.get("group_zm3rr83/group_bz3ok18/grupo_etnico"),
-                    "ocupacion_actual": integrante.get("group_zm3rr83/group_bz3ok18/ocupacion_actual")
+                    "tipo_integrante": integrante.get("tipo_integrante"),
+                    "otro_tipo_integrante": integrante.get("otro_tipo_integrante"),
+                    "sexo_integrante": integrante.get("sexo_integrante"),
+                    "edad_integrante": integrante.get("edad_integrante"),
+                    "leer_escribir": integrante.get("leer_escribir"),
+                    "nivel_escolaridad": integrante.get("nivel_escolaridad"),
+                    "estudia_actualmente": integrante.get("estudia_actualmente"),
+                    "recibe_ingreso": integrante.get("recibe_ingreso"),
+                    "tiene_discapacidad": integrante.get("tiene_discapacidad"),
+                    "grupo_etnico": integrante.get("grupo_etnico"),
+                    "ocupacion_actual": integrante.get("ocupacion_actual")
                 })
+            # Si los datos están aplanados (otra posible estructura)
+            else:
+                # Crear un diccionario para almacenar los valores
+                integrante = {}
+                for key, value in datos.items():
+                    if key.startswith("group_zm3rr83/group_bz3ok18/"):
+                        campo = key.replace("group_zm3rr83/group_bz3ok18/", "")
+                        integrante[campo] = value
+                
+                if integrante:  # Solo si encontramos algún dato
+                    nucleo_familiar.append(integrante)
 
             datos_encuesta = {
                 "encuestador": {

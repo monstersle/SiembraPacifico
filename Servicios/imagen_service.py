@@ -2,7 +2,6 @@
 from os.path import basename
 from Modelo.foto_documentoModel import FotoDocumentoModel
 from Utiles.subir_fotos import S3Uploader
-#from config.database import get_db
 
 class ImagenService:
     def __init__(self):
@@ -33,7 +32,7 @@ class ImagenService:
         if not image_data:
             return None
 
-        filename = basename (f"{encuestado_id}_{tipo_foto}.jpg")
+        filename = basename(f"{encuestado_id}_{tipo_foto}.jpg")
         s3_key = f"kobo-images/{encuestado_id}/{filename}"
         
         s3_url = self.uploader.subir_foto(
