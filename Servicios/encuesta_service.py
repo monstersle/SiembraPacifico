@@ -31,7 +31,6 @@ class EncuestaService:
         self.client = self.db.client  # Acceder al cliente desde la conexión
 
     def insertar_encuesta_completa(self, datos_encuesta: dict):
-        encuesta_id = None
 
         try:
             # Iniciamos la sesión para la transacción
@@ -52,7 +51,6 @@ class EncuestaService:
                     encuestado_data["id_encuestador"] = id_encuestador
                     res_encuestado = self.encuestado_model.insertar(encuestado_data, session)
                     id_encuestado = res_encuestado.inserted_id
-                    encuesta_id = id_encuestado
                     
                     # Procesar imágenes del documento del encuestado si existe
                     foto_doc_id = datos_encuesta.get("foto_doc_id")
@@ -64,7 +62,7 @@ class EncuestaService:
                     # 3. Procesar predio
                     predio_data = datos_encuesta["predio"]
                     predio_data["id_encuestado"] = id_encuestado
-                    res_predio = self.predio_model.insertar(predio_data, session)
+                    self.predio_model.insertar(predio_data, session)
                     
                     # 4. Procesar núcleo familiares
                     for miembro in datos_encuesta.get("nucleo_familiar", []):
@@ -73,10 +71,10 @@ class EncuestaService:
 
                     # 5. Actualizar contador del encuestador
                     self.encuestador_model.incrementar_conteo(cedula_encuestador, session)
-                    print(f"Encuesta insertada con ID: {encuesta_id}")
+                    print(f"Encuesta insertada con ID: {id_encuestado}")
                     
                     # Retornar resultado exitoso
-                    return {"mensaje": "Encuesta registrada exitosamente", "id": str(encuesta_id)}
+                    return {"mensaje": "Encuesta registrada exitosamente", "id": str(id_encuestado)}
 
         except Exception as e:
             print(f"Error en insertar_encuesta_completa: {str(e)}")
