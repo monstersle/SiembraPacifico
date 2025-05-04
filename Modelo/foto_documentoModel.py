@@ -14,9 +14,9 @@ class FotoDocumentoModel(BaseModel):
             name="idx_id_encuestado"
         )
 
-    def crear_foto_documento(self, id_encuestado, s3_url_delantera, s3_url_trasera):
+    def crear_foto_documento(self, id_encuestado:str, s3_url_delantera:str, s3_url_trasera:str):
         """
-        Crea un nuevo documento de fotos y retorna su ID.
+        Crea un nuevo registro de fotos de documento
         """
         foto_data = {
             "persona_id": id_encuestado,

@@ -56,7 +56,7 @@ class EncuestaService:
                     
                     foto_doc_id = datos_encuesta.get("foto_doc_id")
                     if foto_doc_id:
-                        self.foto_documento_model.insertar({"_id": ObjectId(foto_doc_id), "id_encuestado": id_encuestado}, session)
+                        self.foto_documento_model.insertar(foto_doc_id, session)
                     else:
                         print("No se subió ninguna imagen a S3")
 
