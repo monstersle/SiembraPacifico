@@ -118,8 +118,7 @@ def recibir_datos():
             "encuestado": datos_filtrados_encuestado,
             "predio": datos_filtrados_predio,
             "nucleo_familiar": nucleo_familiar,
-            "foto_delantera_data": foto_delantera_url,
-            "foto_trasera_data": foto_trasera_url 
+            "foto_doc_id": foto_doc_id 
         }
         # Guardar datos en MongoDB
         resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)

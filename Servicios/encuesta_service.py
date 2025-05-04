@@ -54,15 +54,11 @@ class EncuestaService:
                     id_encuestado = res_encuestado.inserted_id
                     encuesta_id = id_encuestado
                     
-                    # Procesar imágenes del documento del encuestado, se esta llamando desde el controlador
-                    #foto_delantera_data = datos_encuesta.get("foto_delantera_url")
-                    #foto_trasera_data = datos_encuesta.get("foto_trasera_url")
-                    #self.foto_doc_id = self.imagen_service.procesar_documento_encuestado(
-                    #    id_encuestado=id_encuestado,
-                    #    foto_delantera_url=foto_delantera_data,
-                    #    foto_trasera_url=foto_trasera_data
-                    #)
-
+                    foto_doc_id = datos_encuesta.get("foto_doc_id")
+                    if foto_doc_id:
+                        self.foto_documento_model.insertar({"_id": ObjectId(foto_doc_id), "id_encuestado": id_encuestado}, session)
+                    else:
+                        print("No se subió ninguna imagen a S3")
 
                     # 3. Procesar predio
                     predio_data = datos_encuesta["predio"]
