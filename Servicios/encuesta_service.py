@@ -1,5 +1,4 @@
 import os
-import traceback
 from Servicios.imagen_service import ImagenService
 from config.database import get_db
 from Modelo.encuestadorModel import EncuestadorModel
@@ -25,6 +24,7 @@ class EncuestaService:
         self.nf_model = NucleoFamiliarModel()
         self.foto_documento_model = FotoDocumentoModel()
         self.imagen_service = ImagenService()
+        self.foto_doc_id = None
         
         # Obtenemos la conexión a la base de datos
         self.db = get_db()
@@ -54,18 +54,17 @@ class EncuestaService:
                     id_encuestado = res_encuestado.inserted_id
                     encuesta_id = id_encuestado
                     
-                    # Procesar imágenes del documento del encuestado si existe
                     foto_doc_id = datos_encuesta.get("foto_doc_id")
                     if foto_doc_id:
-                        # Si ya tenemos un ID, es porque las imágenes fueron procesadas previamente
-                        print(f"Referencias de fotos asociadas al encuestado: {foto_doc_id}")
-                        # Aquí podrías actualizar la referencia si es necesario
-                    
+                        self.foto_documento_model.insertar(foto_doc_id, session)
+                    else:
+                        print("No se subió ninguna imagen a S3")
+
                     # 3. Procesar predio
                     predio_data = datos_encuesta["predio"]
                     predio_data["id_encuestado"] = id_encuestado
-                    res_predio = self.predio_model.insertar(predio_data, session)
-                    
+                    self.predio_model.insertar(predio_data, session)
+
                     # 4. Procesar núcleo familiares
                     for miembro in datos_encuesta.get("nucleo_familiar", []):
                         miembro["id_encuestado"] = id_encuestado
@@ -74,11 +73,8 @@ class EncuestaService:
                     # 5. Actualizar contador del encuestador
                     self.encuestador_model.incrementar_conteo(cedula_encuestador, session)
                     print(f"Encuesta insertada con ID: {encuesta_id}")
-                    
-                    # Retornar resultado exitoso
-                    return {"mensaje": "Encuesta registrada exitosamente", "id": str(encuesta_id)}
 
+                    return {"mensaje": "Encuesta registrada exitosamente", "id": str(encuesta_id)}
+                
         except Exception as e:
-            print(f"Error en insertar_encuesta_completa: {str(e)}")
-            print(traceback.format_exc())
             return {"error": f"Error interno al procesar encuesta: {str(e)}", "tipo": "servidor"}
