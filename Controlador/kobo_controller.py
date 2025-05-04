@@ -58,17 +58,26 @@ def recibir_datos():
                     )
             return None
         
-        # Obtener URLs de las imágenes
-        foto_delantera_url = get_attachment_url(datos.get("group_zm3rr83/group_si4by02/foto_delantera"))
-        foto_trasera_url = get_attachment_url(datos.get("group_zm3rr83/group_si4by02/foto_trasera"))
+        # Obtener nombres de archivos
+        foto_delantera_filename = datos.get("group_zm3rr83/group_si4by02/foto_delantera")
+        foto_trasera_filename = datos.get("group_zm3rr83/group_si4by02/foto_trasera")
+
+        # Obtener URLs desde _attachments
+        foto_delantera_url = get_attachment_url(foto_delantera_filename)
+        foto_trasera_url = get_attachment_url(foto_trasera_filename)
 
         # Procesar imágenes a través del servicio
         foto_doc_id = None
         if foto_delantera_url or foto_trasera_url:
+            # Usar el número de documento como identificador único
+            doc_identifier = datos_filtrados_encuestado["numero_documento"]
+            
             foto_doc_id = imagen_service.procesar_documento_encuestado(
-                encuestado_id=datos_filtrados_encuestado["numero_documento"],
+                encuestado_id=doc_identifier,
                 foto_delantera_url=foto_delantera_url,
-                foto_trasera_url=foto_trasera_url
+                foto_trasera_filename=foto_delantera_filename,
+                foto_trasera_url=foto_trasera_url,
+                foto_trasera_filename=foto_trasera_filename
             )
 
         # Mapeo del predio
