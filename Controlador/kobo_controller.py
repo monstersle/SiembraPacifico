@@ -58,13 +58,18 @@ def recibir_datos():
                     )
             return None
         
-        #Mapeo  URLs de las fotos del documento
-        foto_delantera_filename = datos.get("group_zm3rr83/group_si4by02/foto_delantera")
-        foto_trasera_filename = datos.get("group_zm3rr83/group_si4by02/foto_trasera")
-        
-        # Descargar el contenido binario de las imágenes y las luego las pasa al servicio
-        foto_delantera_url = get_attachment_url(foto_delantera_filename)
-        foto_trasera_url = get_attachment_url(foto_trasera_filename)
+        # Obtener URLs de las imágenes
+        foto_delantera_url = get_attachment_url(datos.get("group_zm3rr83/group_si4by02/foto_delantera"))
+        foto_trasera_url = get_attachment_url(datos.get("group_zm3rr83/group_si4by02/foto_trasera"))
+
+        # Procesar imágenes a través del servicio
+        foto_doc_id = None
+        if foto_delantera_url or foto_trasera_url:
+            foto_doc_id = imagen_service.procesar_documento_encuestado(
+                encuestado_id=datos_filtrados_encuestado["numero_documento"],
+                foto_delantera_url=foto_delantera_url,
+                foto_trasera_url=foto_trasera_url
+            )
 
         # Mapeo del predio
         ubicacion_raw = datos.get("group_sp9ki08/ubicacion_predio", "").split()
@@ -103,8 +108,7 @@ def recibir_datos():
             "encuestado": datos_filtrados_encuestado,
             "predio": datos_filtrados_predio,
             "nucleo_familiar": nucleo_familiar,
-            "foto_delantera_data": foto_delantera_url,
-            "foto_trasera_data": foto_trasera_url 
+            "foto_documento_id": foto_doc_id 
         }
         # Guardar datos en MongoDB
         resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)
