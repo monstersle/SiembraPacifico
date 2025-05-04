@@ -72,8 +72,11 @@ def recibir_datos():
         print("URL trasera:", foto_trasera_url)
         # Procesar imágenes a través del servicio
         foto_doc_id = None
-        if foto_delantera_url or foto_trasera_url:            
+        if foto_delantera_url or foto_trasera_url: 
+            id_encuestado = datos.get("group_zm3rr83/numero_documento")   
+            print("ID encuestado es :", id_encuestado)        
             foto_doc_id = imagen_service.procesar_documento_encuestado(
+                id_encuestado,
                 foto_delantera_url=foto_delantera_url,
                 foto_trasera_url=foto_trasera_url
             )
