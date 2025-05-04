@@ -132,6 +132,7 @@ def recibir_datos():
                 return jsonify(resultado), 400
             else:
                 print("linea 79")
+                print(traceback.format_exc())
                 return jsonify(resultado), 500
                 
         return jsonify(resultado), 201
