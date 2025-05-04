@@ -55,13 +55,13 @@ class EncuestaService:
                     encuesta_id = id_encuestado
                     
                     # Procesar imágenes del documento del encuestado
-                    foto_delantera_data = datos_encuesta.get("foto_delantera_data")
-                    foto_trasera_data = datos_encuesta.get("foto_trasera_data")
-                    self.foto_doc_id = self.imagen_service.procesar_documento_encuestado(
-                        id_encuestado=id_encuestado,
-                        foto_delantera_url=foto_delantera_data,
-                        foto_trasera_url=foto_trasera_data
-                    )
+                    #foto_delantera_data = datos_encuesta.get("foto_delantera_data")
+                    #foto_trasera_data = datos_encuesta.get("foto_trasera_data")
+                    #self.foto_doc_id = self.imagen_service.procesar_documento_encuestado(
+                    #    id_encuestado=id_encuestado,
+                    #    foto_delantera_url=foto_delantera_data,
+                    #    foto_trasera_url=foto_trasera_data
+                    #)
 
 
                     # 3. Procesar predio

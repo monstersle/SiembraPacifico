@@ -66,19 +66,18 @@ def recibir_datos():
         foto_delantera_url = get_attachment_url(foto_delantera_filename)
         foto_trasera_url = get_attachment_url(foto_trasera_filename)
 
+        print("URL delantera:", foto_delantera_url)
+        print("URL trasera:", foto_trasera_url)
         # Procesar imágenes a través del servicio
         foto_doc_id = None
-        if foto_delantera_url or foto_trasera_url:
-            # Usar el número de documento como identificador único
-            doc_identifier = datos_filtrados_encuestado["numero_documento"]
-            
+        if foto_delantera_url or foto_trasera_url:            
             foto_doc_id = imagen_service.procesar_documento_encuestado(
-                encuestado_id=doc_identifier,
                 foto_delantera_url=foto_delantera_url,
-                foto_delantera_filename=foto_delantera_filename,
-                foto_trasera_url=foto_trasera_url,
-                foto_trasera_filename=foto_trasera_filename
+                foto_trasera_url=foto_trasera_url
             )
+        else:
+            print("No se encontraron imágenes para procesar.")
+
 
         # Mapeo del predio
         ubicacion_raw = datos.get("group_sp9ki08/ubicacion_predio", "").split()
