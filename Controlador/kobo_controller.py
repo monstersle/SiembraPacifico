@@ -1,5 +1,6 @@
 # Controlador/kobo_controller.py
 
+import os
 from Servicios.imagen_service import ImagenService
 from Servicios.encuesta_service import EncuestaService
 from pymongo import MongoClient
@@ -48,8 +49,8 @@ def recibir_datos():
             if not filename or "_attachments" not in datos:
                 return None
             for att in datos["_attachments"]:
-                if att["filename"] == filename:
-                    # Devuelve la primera URL disponible en este orden:
+                if os.path.basename(att["filename"]) == filename:                    
+                # Devuelve la primera URL disponible en este orden:
                     return (
                         att.get('download_url') or          # Original
                         att.get('download_large_url') or    # Large
