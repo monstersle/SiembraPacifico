@@ -45,19 +45,26 @@ def recibir_datos():
             "num_integrantes": datos.get("group_zm3rr83/num_integrantes"),
         }
         
-        
+        # Función para obtener la URL de una imagen adjunta
         def get_attachment_url(filename):
             if not filename or "_attachments" not in datos:
                 return None
+                
+            print(f"Buscando archivo adjunto: {filename}")
             for att in datos["_attachments"]:
-                if os.path.basename(att["filename"]) == filename:                    
-                # Devuelve la primera URL disponible en este orden:
-                    return (
+                # Comparamos solo el nombre base del archivo
+                att_filename = os.path.basename(att["filename"])
+                if att_filename == filename or att_filename == os.path.basename(filename):
+                    # Devuelve la primera URL disponible en este orden:
+                    url = (
                         att.get('download_url') or          # Original
                         att.get('download_large_url') or    # Large
                         att.get('download_medium_url') or   # Medium
                         att.get('download_small_url')       # Small
                     )
+                    print(f"Encontrado archivo {filename}, URL: {url}")
+                    return url
+            print(f"No se encontró URL para el archivo: {filename}")
             return None
         
         # Obtener nombres de archivos
@@ -70,19 +77,27 @@ def recibir_datos():
 
         print("URL delantera:", foto_delantera_url)
         print("URL trasera:", foto_trasera_url)
-        # Procesar imágenes a través del servicio
+        
+        # Primero procesamos las imágenes
         foto_doc_id = None
         if foto_delantera_url or foto_trasera_url: 
-            id_encuestado = datos.get("group_zm3rr83/numero_documento")   
-            print("ID encuestado es :", id_encuestado)        
-            foto_doc_id = imagen_service.procesar_documento_encuestado(
-                id_encuestado,
-                foto_delantera_url=foto_delantera_url,
-                foto_trasera_url=foto_trasera_url
-            )
+            id_encuestado = datos_filtrados_encuestado.get("numero_documento")
+            if not id_encuestado:
+                print("No se pudo obtener el ID del encuestado para procesar las imágenes")
+            else:
+                print(f"Procesando imágenes para el encuestado con ID: {id_encuestado}")
+                try:
+                    foto_doc_id = imagen_service.procesar_documento_encuestado(
+                        id_encuestado,
+                        foto_delantera_url=foto_delantera_url,
+                        foto_trasera_url=foto_trasera_url
+                    )
+                    print(f"Resultado del procesamiento de imágenes: {foto_doc_id}")
+                except Exception as img_error:
+                    print(f"Error al procesar imágenes: {str(img_error)}")
+                    print(traceback.format_exc())
         else:
-            print("No se encontraron imágenes para procesar.")
-
+            print("No se encontraron imágenes para procesar")
 
         # Mapeo del predio
         ubicacion_raw = datos.get("group_sp9ki08/ubicacion_predio", "").split()
@@ -114,6 +129,7 @@ def recibir_datos():
                     "ocupacion_actual": integrante.get("group_zm3rr83/group_bz3ok18/ocupacion_actual")
                 })
 
+        # Construir el objeto completo para guardar
         datos_encuesta = {
             "encuestador": {
                 "cedula_encuestador": cedula_encuestador
@@ -123,25 +139,34 @@ def recibir_datos():
             "nucleo_familiar": nucleo_familiar,
             "foto_doc_id": foto_doc_id 
         }
+        
         # Guardar datos en MongoDB
+        print("Guardando encuesta en la base de datos...")
         resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)
         
-        
-        if "error" in resultado:
+        # Verificar resultado
+        if resultado is None:
+            print("Error: No se recibió respuesta del servicio de encuestas")
+            return jsonify({"error": "Error interno del servidor", "detalles": "No hay respuesta del servicio"}), 500
+            
+        if isinstance(resultado, dict) and "error" in resultado:
             if resultado.get("tipo") == "validacion":
+                print(f"Error de validación: {resultado}")
                 return jsonify(resultado), 400
             else:
-                print("linea 79")
+                print(f"Error de servidor: {resultado}")
                 print(traceback.format_exc())
                 return jsonify(resultado), 500
                 
+        print(f"Encuesta guardada exitosamente: {resultado}")
         return jsonify(resultado), 201
+        
     except Exception as e:
-        print("linea 103")
+        print(f"Error no manejado: {str(e)}")
         print(traceback.format_exc())
         return jsonify({"error": "Error interno del servidor", "detalles": str(e)}), 500
 
 # Ruta de prueba para ver que el servidor esté corriendo
 @encuesta_bp.route('/')
 def index():
-    return 'Servidor Flask funcionando correctamente por el equipo de SiembraPacifico los mas asperos del pedazo ', 200
+    return 'Servidor Flask funcionando correctamente por el equipo de SiembraPacifico los mas asperos del pedazo', 200
