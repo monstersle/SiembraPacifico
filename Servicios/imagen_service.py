@@ -1,13 +1,11 @@
 #servicios/imagen_service.py
-
-from datetime import datetime
-import pytz
 import os
 from io import BytesIO
 from Modelo.foto_documentoModel import FotoDocumentoModel
 from Utiles.subir_fotos import S3Uploader
 from urllib.parse import urlparse
 import requests
+
 
 class ImagenService:
     def __init__(self):
@@ -18,125 +16,73 @@ class ImagenService:
             'Authorization': f'Token {self.kobo_token}',
             'Accept': 'application/json'
         }
-        self.colombia_tz = pytz.timezone('America/Bogota')
 
-    def procesar_documento_encuestado(self, id_encuestado, foto_delantera_url=None, foto_trasera_url=None):
-        if not id_encuestado:
-            raise ValueError("Se requiere un ID de encuestado válido")
-        
-        # Validar que al menos una URL esté presente
-        if not foto_delantera_url and not foto_trasera_url:
-            raise ValueError("Se requiere al menos una URL de imagen")
-
+    def procesar_documento_encuestado(self, id_encuestado, foto_delantera_url, foto_trasera_url):
+        """
+        Procesa ambas fotos y actualizar la bd
+        """
         try:
-            resultados = {
-                'delantera': None,
-                'trasera': None,
-                'documento_id': None
-            }
-
-            # Procesar foto delantera si existe
-            if foto_delantera_url:
-                resultados['delantera'] = self._procesar_imagen(
-                    id_encuestado, 
-                    foto_delantera_url, 
-                    "delantera"
-                )
-
-            # Procesar foto trasera si existe
-            if foto_trasera_url:
-                resultados['trasera'] = self._procesar_imagen(
-                    id_encuestado, 
-                    foto_trasera_url, 
-                    "trasera"
-                )
-
-            # Crear registro en la base de datos
-            resultados['documento_id'] = self._crear_registro_documento(
-                id_encuestado,
-                resultados['delantera'],
-                resultados['trasera']
-            )
-
-            return resultados['documento_id']
-
-        except Exception as e:
-            # Limpieza en caso de error (opcional)
-            self._limpiar_archivos_fallidos(
-                resultados.get('delantera'),
-                resultados.get('trasera')
-            )
-            raise
-
-    def _procesar_imagen(self, id_encuestado, image_url, tipo_foto):
-        """Método privado para procesar una sola imagen"""
-        try:
-            # 1. Obtener URL real de descarga
-            download_url = self._get_kobo_download_url(image_url)
+            s3_url_delantera = self._descargar_y_subir_foto_kobo(
+                id_encuestado, 
+                foto_delantera_url, 
+                "delantera"
+            ) if foto_delantera_url else None
             
-            # 2. Descargar imagen
+            s3_url_trasera = self._descargar_y_subir_foto_kobo(
+                id_encuestado, 
+                foto_trasera_url, 
+                "trasera"
+            ) if foto_trasera_url else None
+            
+            if not any([s3_url_delantera, s3_url_trasera]):
+                raise ValueError("No se subió ninguna imagen a S3")
+            
+            return self.foto_model.crear_foto_documento(
+                id_encuestado=id_encuestado,
+                s3_url_delantera=s3_url_delantera,
+                s3_url_trasera=s3_url_trasera
+            )
+            
+        except Exception as e:
+            print(f"Error procesando documento: {str(e)}")
+            raise
+    
+    def _descargar_y_subir_foto_kobo(self, id_encuestado, asset_url, tipo_foto):
+
+        if not asset_url:
+            return None
+            
+        try:
+            print(f"Descargando {tipo_foto} desde KoboToolbox...")
+            
+            #Obtener la URL real del asset
+            download_url = self._get_kobo_download_url(asset_url)
+            
+            #Descargar la imagen
             response = requests.get(
                 download_url,
                 headers=self.kobo_headers,
-                timeout=30
+                timeout=30,
+                stream=True
             )
             response.raise_for_status()
             
-            # 3. Determinar extensión
+            #Subir a S3
             ext = self._determinar_extension(
                 response.headers.get('content-type'),
                 download_url
             )
+            s3_key = f"kobo-images/{id_encuestado}/{id_encuestado}_{tipo_foto}{ext}"
             
-            # 4. Generar nombre único para S3
-            timestamp = datetime.now(self.colombia_tz).strftime("%Y%m%d%H%M%S")
-            s3_key = f"documentos/{id_encuestado}/{tipo_foto}_{timestamp}{ext}"
-            
-            # 5. Subir a S3
-            s3_url = self.uploader.subir_foto(
+            return self.uploader.subir_foto(
                 file_bytes=BytesIO(response.content),
                 object_name=s3_key,
                 content_type=response.headers.get('content-type', 'image/jpeg')
             )
             
-            return {
-                'url_original': image_url,
-                'url_s3': s3_url,
-                'tipo': tipo_foto,
-                'fecha_procesamiento': datetime.now(self.colombia_tz)
-            }
-
         except Exception as e:
-            print(f"Error procesando imagen {tipo_foto}: {str(e)}")
-            raise
-
-    def _crear_registro_documento(self, id_encuestado, datos_delantera=None, datos_trasera=None):
-        """Crea el registro en la colección foto_documento"""
-        doc_data = {
-            'persona_id': id_encuestado,
-            'fecha_creacion': datetime.now(self.colombia_tz),
-            'procesamiento': {
-                'delantera': datos_delantera,
-                'trasera': datos_trasera
-            }
-        }
-
-        if datos_delantera:
-            doc_data['foto_delantera'] = datos_delantera['url_s3']
-        
-        if datos_trasera:
-            doc_data['foto_trasera'] = datos_trasera['url_s3']
-
-        return str(self.foto_model.insertar(doc_data).inserted_id)
-
-    def _limpiar_archivos_fallidos(self, *archivos):
-        """Intenta eliminar archivos subidos parcialmente"""
-        for archivo in archivos:
-            if archivo and 'url_s3' in archivo:
-                try:
-                    self.uploader.eliminar_archivo(archivo['url_s3'])
-                except Exception as e:
-                    print(f"Error limpiando archivo {archivo['url_s3']}: {str(e)}")
+            print(f"Error procesando {tipo_foto}: {str(e)}")
+            return None
     
     def _get_kobo_download_url(self, asset_url):
         """
