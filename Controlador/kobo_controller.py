@@ -58,19 +58,20 @@ def recibir_datos():
                     )
             return None
         
-        #Mapeo  URLs de las fotos del documento
-        foto_delantera_filename = datos.get("group_zm3rr83/group_si4by02/foto_delantera")
-        foto_trasera_filename = datos.get("group_zm3rr83/group_si4by02/foto_trasera")
+        # Obtener URLs de las fotos
+        foto_delantera_url = get_attachment_url(datos.get("group_zm3rr83/group_si4by02/foto_delantera"))
+        foto_trasera_url = get_attachment_url(datos.get("group_zm3rr83/group_si4by02/foto_trasera"))
+
+        # Procesar imágenes y obtener sus URLs en S3
+        urls_s3 = {
+            "foto_delantera": None,
+            "foto_trasera": None
+        }
         
-        # Descargar el contenido binario de las imágenes y las luego las pasa al servicio
-        foto_delantera_url = get_attachment_url(foto_delantera_filename)
-        foto_trasera_url = get_attachment_url(foto_trasera_filename)
-        
-        # Procesar imágenes
         foto_doc_id = None
         if foto_delantera_url or foto_trasera_url:
             foto_doc_id = imagen_service.procesar_documento_encuestado(
-                encuestado_id=datos_filtrados_encuestado["numero_documento"],
+                id_encuestado=datos_filtrados_encuestado["numero_documento"],
                 foto_delantera_url=foto_delantera_url,
                 foto_trasera_url=foto_trasera_url
             )

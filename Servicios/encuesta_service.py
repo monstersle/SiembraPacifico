@@ -77,5 +77,7 @@ class EncuestaService:
                     self.encuestador_model.incrementar_conteo(cedula_encuestador, session)
                     print(f"Encuesta insertada con ID: {encuesta_id}")
 
+                    return {"mensaje": "Encuesta registrada exitosamente", "id": str(encuesta_id)}
+                
         except Exception as e:
             return {"error": f"Error interno al procesar encuesta: {str(e)}", "tipo": "servidor"}
