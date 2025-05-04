@@ -1,6 +1,7 @@
 # Controlador/kobo_controller.py
 
 import os
+import traceback
 from Servicios.imagen_service import ImagenService
 from Servicios.encuesta_service import EncuestaService
 from pymongo import MongoClient
@@ -117,7 +118,8 @@ def recibir_datos():
             "encuestado": datos_filtrados_encuestado,
             "predio": datos_filtrados_predio,
             "nucleo_familiar": nucleo_familiar,
-            "foto_documento_id": foto_doc_id 
+            "foto_delantera_data": foto_delantera_url,
+            "foto_trasera_data": foto_trasera_url 
         }
         # Guardar datos en MongoDB
         resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)
@@ -133,6 +135,7 @@ def recibir_datos():
         return jsonify(resultado), 201
     except Exception as e:
         print("linea 103")
+        print(traceback.format_exc())
         return jsonify({"error": "Error interno del servidor", "detalles": str(e)}), 500
 
 # Ruta de prueba para ver que el servidor esté corriendo
