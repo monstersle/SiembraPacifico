@@ -1,5 +1,6 @@
 # Controlador/kobo_controller.py
 
+from Servicios.imagen_service import ImagenService
 from Servicios.encuesta_service import EncuestaService
 from pymongo import MongoClient
 from flask import Blueprint, request, jsonify
@@ -9,6 +10,7 @@ import requests
 # Definir el blueprint
 encuesta_bp = Blueprint('encuesta_bp', __name__)
 encuesta_service = EncuestaService()
+imagen_service = ImagenService()
 
 # Endpoint para recibir los datos de las encuestas de KoboToolbox
 @encuesta_bp.route('/recibir-datos-kobo', methods=['POST'])
@@ -41,13 +43,37 @@ def recibir_datos():
             "num_integrantes": datos.get("group_zm3rr83/num_integrantes"),
         }
         
+        
+        def get_attachment_url(filename):
+            if not filename or "_attachments" not in datos:
+                return None
+            for att in datos["_attachments"]:
+                if att["filename"] == filename:
+                    # Devuelve la primera URL disponible en este orden:
+                    return (
+                        att.get('download_url') or          # Original
+                        att.get('download_large_url') or    # Large
+                        att.get('download_medium_url') or   # Medium
+                        att.get('download_small_url')       # Small
+                    )
+            return None
+        
         #Mapeo  URLs de las fotos del documento
-        #foto_delantera_url = datos.get("group_zm3rr83/group_si4by02/foto_delantera")
-        #foto_trasera_url = datos.get("group_zm3rr83/group_si4by02/foto_trasera")
+        foto_delantera_filename = datos.get("group_zm3rr83/group_si4by02/foto_delantera")
+        foto_trasera_filename = datos.get("group_zm3rr83/group_si4by02/foto_trasera")
         
         # Descargar el contenido binario de las imágenes y las luego las pasa al servicio
-        #foto_delantera_data = requests.get(foto_delantera_url).content if foto_delantera_url else None
-        #foto_trasera_data = requests.get(foto_trasera_url).content if foto_trasera_url else None
+        foto_delantera_url = get_attachment_url(foto_delantera_filename)
+        foto_trasera_url = get_attachment_url(foto_trasera_filename)
+        
+        # Procesar imágenes
+        foto_doc_id = None
+        if foto_delantera_url or foto_trasera_url:
+            foto_doc_id = imagen_service.procesar_documento_encuestado(
+                encuestado_id=datos_filtrados_encuestado["numero_documento"],
+                foto_delantera_url=foto_delantera_url,
+                foto_trasera_url=foto_trasera_url
+            )
 
         # Mapeo del predio
         ubicacion_raw = datos.get("group_sp9ki08/ubicacion_predio", "").split()
@@ -79,29 +105,27 @@ def recibir_datos():
                     "ocupacion_actual": integrante.get("group_zm3rr83/group_bz3ok18/ocupacion_actual")
                 })
 
-            datos_encuesta = {
-                "encuestador": {
-                    "cedula_encuestador": cedula_encuestador
-                },
-                "encuestado": datos_filtrados_encuestado,
-                "predio": datos_filtrados_predio,
-                "nucleo_familiar": nucleo_familiar,
-                #"_attachments": datos.get("_attachments", []),
-                #"foto_delantera_data": foto_delantera_data,
-                #"foto_trasera_data": foto_trasera_data
-            }
-            # Guardar datos en MongoDB
-            resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)
-            
-            
-            if "error" in resultado:
-                if resultado.get("tipo") == "validacion":
-                    return jsonify(resultado), 400
-                else:
-                    print("linea 79")
-                    return jsonify(resultado), 500
-                    
-            return jsonify(resultado), 201
+        datos_encuesta = {
+            "encuestador": {
+                "cedula_encuestador": cedula_encuestador
+            },
+            "encuestado": datos_filtrados_encuestado,
+            "predio": datos_filtrados_predio,
+            "nucleo_familiar": nucleo_familiar,
+            "foto_documento_id": foto_doc_id
+        }
+        # Guardar datos en MongoDB
+        resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)
+        
+        
+        if "error" in resultado:
+            if resultado.get("tipo") == "validacion":
+                return jsonify(resultado), 400
+            else:
+                print("linea 79")
+                return jsonify(resultado), 500
+                
+        return jsonify(resultado), 201
     except Exception as e:
         print("linea 103")
         return jsonify({"error": "Error interno del servidor", "detalles": str(e)}), 500

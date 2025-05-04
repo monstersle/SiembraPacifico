@@ -1,0 +1,37 @@
+# --- Entornos virtuales ---
+spenv/       # Carpeta del entorno virtual
+Include/
+Lib/
+Scripts/
+pyverw.cfg
+
+# --- Archivos de IDE y editores ---
+.vscode/
+Profile       # Posible archivo de configuración de IDE
+
+# --- Cache y archivos generados por Python ---
+__pycache__/
+*.py[cod]
+*.pyc
+
+SiembraPacifico/Servicios/test_imagen_service.py
+
+# --- Archivos de configuración sensibles ---
+.env          # Variables de entorno
+config/       # Carpeta con configuraciones (si no debe subirse)
+
+# --- Logs y archivos temporales ---
+*.log
+*.tmp
+
+# --- Archivos del sistema ---
+.DS_Store     # macOS
+Thumbs.db     # Windows
+
+# --- Excepciones ---
+!requirements.txt  # Este SÍ debe versionarse
+!app.py           # Archivo principal (si es necesario)
+!validator.py     # Otros archivos importantes
+!kobo_mapper.py
+!subir_fotos.py
+!bucket.py

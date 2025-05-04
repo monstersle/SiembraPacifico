@@ -4,6 +4,9 @@ from Utiles.bucket import get_s3_client, get_bucket_name, get_s3_region
 from botocore.exceptions import ClientError
 
 class S3Uploader:
+    """
+    Sube imagen a S3 y retorna su URL
+    """
     def __init__(self, bucket_name=None):
         self.s3_client = get_s3_client()
         self.bucket = bucket_name if bucket_name else get_bucket_name()

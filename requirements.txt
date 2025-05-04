@@ -5,3 +5,4 @@ pymongo==4.11.3
 requests==2.32.3
 python-dotenv==1.1.0
 boto3==1.38.5
+pytz==2025.2

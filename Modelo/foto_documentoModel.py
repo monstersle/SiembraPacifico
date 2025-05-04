@@ -1,6 +1,7 @@
+#foto_documentoModel.py
+
 from Modelo.base_model import BaseModel
 from bson import ObjectId
-from datetime import datetime, timezone, timedelta
 from pymongo import ASCENDING
 
 class FotoDocumentoModel(BaseModel):
@@ -22,8 +23,6 @@ class FotoDocumentoModel(BaseModel):
             "persona_id": ObjectId(id_encuestado),
             "foto_delantera": s3_url_delantera,
             "foto_trasera": s3_url_trasera,
-            "fecha_creacion": datetime.now(timedelta(hours=-5)),
-            "fecha_actualizacion": datetime.now(timedelta(hours=-5))
         }
-        result = self.collection.insert_one(foto_data)
+        result = self.insertar(foto_data)
         return str(result.inserted_id)
