@@ -1,7 +1,6 @@
 #foto_documentoModel.py
 
 from Modelo.base_model import BaseModel
-from bson import ObjectId
 from pymongo import ASCENDING
 
 class FotoDocumentoModel(BaseModel):
@@ -20,7 +19,7 @@ class FotoDocumentoModel(BaseModel):
         Crea un nuevo documento de fotos y retorna su ID.
         """
         foto_data = {
-            "persona_id": ObjectId(id_encuestado),
+            "persona_id": id_encuestado,
             "foto_delantera": s3_url_delantera,
             "foto_trasera": s3_url_trasera,
         }
