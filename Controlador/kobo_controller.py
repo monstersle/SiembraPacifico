@@ -75,7 +75,7 @@ def recibir_datos():
             foto_doc_id = imagen_service.procesar_documento_encuestado(
                 encuestado_id=doc_identifier,
                 foto_delantera_url=foto_delantera_url,
-                foto_trasera_filename=foto_delantera_filename,
+                foto_delantera_filename=foto_delantera_filename,
                 foto_trasera_url=foto_trasera_url,
                 foto_trasera_filename=foto_trasera_filename
             )
