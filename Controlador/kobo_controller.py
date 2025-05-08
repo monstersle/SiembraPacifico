@@ -108,22 +108,6 @@ def recibir_datos():
         nucleo_predios = []
         if f"{gpc2}/group_informacion_predio" in datos and isinstance(datos[f"{gpc2}/group_informacion_predio"], list):
             for predio in datos[f"{gpc2}/group_informacion_predio"]:
-                actividades = []
-                actividades_key = f"{gpc2}/group_informacion_predio/group_area_productiva/group_informacion_actividad"
-                if actividades_key in predio and isinstance(predio[actividades_key], list):
-                    for actividad in predio[actividades_key]:
-                        actividades.append({
-                            "actividad_predio": actividad.get(f"{actividades_key}/actividad_predio"),
-                            "area_actividad": actividad.get(f"{actividades_key}/area_actividad"),
-                            "comprador_actividad": actividad.get(f"{actividades_key}/comprador_actividad"),
-                            "etapa_actividad": actividad.get(f"{actividades_key}/etapa_actividad"),
-                            "tiempo_actividad": actividad.get(f"{actividades_key}/tiempo_actividad"),
-                            "unidades_actividad": actividad.get(f"{actividades_key}/unidades_actividad"),
-                            "registros_produccion": actividad.get(f"{actividades_key}/registros_produccion"),
-                            "ventas_actividad": actividad.get(f"{actividades_key}/ventas_actividad"),
-                            "desarrollo_actividad": actividad.get(f"{actividades_key}/desarrollo_actividad"),
-                        })
-
                 nucleo_predios.append({
                     "nombre_predio": predio.get(f"{gpc2}/group_informacion_predio/nombre_predio_001"),
                     "cercano_a": predio.get(f"{gpc2}/group_informacion_predio/cercano_a"),
@@ -147,8 +131,7 @@ def recibir_datos():
                     "especies_fauna": predio.get(f"{gpc2}/group_informacion_predio/indique_especies_fauna"),
                     "agua_predio": predio.get(f"{gpc2}/group_informacion_predio/agua_predio"),
                     "calidad_agua": predio.get(f"{gpc2}/group_informacion_predio/calidad_agua"),
-                    "num_actividades": predio.get(f"{gpc2}/group_informacion_predio/group_area_productiva/num_actividades"),
-                    "actividades": actividades
+                    "num_actividades": predio.get(f"{gpc2}/group_informacion_predio/group_area_productiva/num_actividades")
                 })
 
 
