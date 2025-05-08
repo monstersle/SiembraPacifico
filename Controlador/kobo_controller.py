@@ -17,6 +17,8 @@ imagen_service = ImagenService()
 def recibir_datos():
     gpdb = 'group_datos_basicos'
     gpc1 = 'group_capitulo1'
+    gpc2 = 'group_capitulo2'
+    
     try:
         # Obtener los datos JSON recibidos
         datos = request.get_json(force=True)
@@ -98,8 +100,57 @@ def recibir_datos():
                 "longitud": float(ubicacion_raw[1]) if len(ubicacion_raw) > 1 else None,
                 "altitud": float(ubicacion_raw[2]) if len(ubicacion_raw) > 2 else None,
                 "precision": float(ubicacion_raw[3]) if len(ubicacion_raw) > 3 else None
-            }
+            },
+            "num_predios": datos.get(f"{gpc1}/num_predios"),
         }
+
+        # Mapeo del núcleo de predios
+        nucleo_predios = []
+        if f"{gpc2}/group_informacion_predio" in datos and isinstance(datos[f"{gpc2}/group_informacion_predio"], list):
+            for predio in datos[f"{gpc2}/group_informacion_predio"]:
+                actividades = []
+                actividades_key = f"{gpc2}/group_informacion_predio/group_area_productiva/group_informacion_actividad"
+                if actividades_key in predio and isinstance(predio[actividades_key], list):
+                    for actividad in predio[actividades_key]:
+                        actividades.append({
+                            "actividad_predio": actividad.get(f"{actividades_key}/actividad_predio"),
+                            "area_actividad": actividad.get(f"{actividades_key}/area_actividad"),
+                            "comprador_actividad": actividad.get(f"{actividades_key}/comprador_actividad"),
+                            "etapa_actividad": actividad.get(f"{actividades_key}/etapa_actividad"),
+                            "tiempo_actividad": actividad.get(f"{actividades_key}/tiempo_actividad"),
+                            "unidades_actividad": actividad.get(f"{actividades_key}/unidades_actividad"),
+                            "registros_produccion": actividad.get(f"{actividades_key}/registros_produccion"),
+                            "ventas_actividad": actividad.get(f"{actividades_key}/ventas_actividad"),
+                            "desarrollo_actividad": actividad.get(f"{actividades_key}/desarrollo_actividad"),
+                        })
+
+                nucleo_predios.append({
+                    "nombre_predio": predio.get(f"{gpc2}/group_informacion_predio/nombre_predio_001"),
+                    "cercano_a": predio.get(f"{gpc2}/group_informacion_predio/cercano_a"),
+                    "minas_predio": predio.get(f"{gpc2}/group_informacion_predio/minas_predio"),
+                    "tenencia_predio": predio.get(f"{gpc2}/group_informacion_predio/tenencia_predio"),
+                    "documento_predio": predio.get(f"{gpc2}/group_informacion_predio/documento_predio"),
+                    "vive_predio": predio.get(f"{gpc2}/group_informacion_predio/vive_predio"),
+                    "frecuencia_predio": predio.get(f"{gpc2}/group_informacion_predio/frecuencia_predio"),
+                    "dias_frecuencia": predio.get(f"{gpc2}/group_informacion_predio/dias_frecuencia"),
+                    "unidad_medida_predio": predio.get(f"{gpc2}/group_informacion_predio/group_area_predio/unidad_medida_predio"),
+                    "area_predio": predio.get(f"{gpc2}/group_informacion_predio/group_area_predio/area_predio"),
+                    "uso_predio": predio.get(f"{gpc2}/group_informacion_predio/uso_predio"),
+                    "porcentaje_productivo": predio.get(f"{gpc2}/group_informacion_predio/group_porcentaje_uso/porcentaje_productivo"),
+                    "relieve_predio": predio.get(f"{gpc2}/group_informacion_predio/relieve_predio"),
+                    "predio_afectado_por": predio.get(f"{gpc2}/group_informacion_predio/predio_afectado_por"),
+                    "bosques_predio": predio.get(f"{gpc2}/group_informacion_predio/bosques_predio"),
+                    "recursos_bosques": predio.get(f"{gpc2}/group_informacion_predio/recursos_bosques"),
+                    "madera_predio": predio.get(f"{gpc2}/group_informacion_predio/madera_predio"),
+                    "especies_madera": predio.get(f"{gpc2}/group_informacion_predio/indique_especies_madera"),
+                    "fauna_predio": predio.get(f"{gpc2}/group_informacion_predio/fauna_predio"),
+                    "especies_fauna": predio.get(f"{gpc2}/group_informacion_predio/indique_especies_fauna"),
+                    "agua_predio": predio.get(f"{gpc2}/group_informacion_predio/agua_predio"),
+                    "calidad_agua": predio.get(f"{gpc2}/group_informacion_predio/calidad_agua"),
+                    "num_actividades": predio.get(f"{gpc2}/group_informacion_predio/group_area_productiva/num_actividades"),
+                    "actividades": actividades
+                })
+
 
         # Mapeo del núcleo familiar
         nucleo_familiar = []
@@ -129,7 +180,8 @@ def recibir_datos():
             "encuestado": datos_filtrados_encuestado,
             "predio": datos_filtrados_predio,
             "nucleo_familiar": nucleo_familiar,
-            "foto_doc_id": foto_doc_id 
+            "foto_doc_id": foto_doc_id,
+            "nucleo_predios": nucleo_predios,
         }
         # Guardar datos en MongoDB
         resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)

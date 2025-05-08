@@ -1,4 +1,3 @@
-import os
 import traceback
 from Servicios.imagen_service import ImagenService
 from config.database import get_db
@@ -7,12 +6,8 @@ from Modelo.encuestadoModel import EncuestadoModel
 from Modelo.predioModel import PredioModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
 from Modelo.foto_documentoModel import FotoDocumentoModel
+from Modelo.actividadModel import actividadModel
 from dotenv import load_dotenv
-
-import requests
-from bson.objectid import ObjectId
-from bson.binary import Binary
-
 
 load_dotenv()
 
@@ -25,6 +20,7 @@ class EncuestaService:
         self.nf_model = NucleoFamiliarModel()
         self.foto_documento_model = FotoDocumentoModel()
         self.imagen_service = ImagenService()
+        self.actividad_model = actividadModel()
         
         # Obtenemos la conexión a la base de datos
         self.db = get_db()
@@ -68,8 +64,18 @@ class EncuestaService:
                     for miembro in datos_encuesta.get("nucleo_familiar", []):
                         miembro["id_encuestado"] = id_encuestado
                         self.nf_model.insertar(miembro, session)
+                    
+                    # 5. Procesar nucleo predios
+                    for predio in datos_encuesta.get("nucleo_predios", []):
+                        predio["id_encuestado"] = id_encuestado
+                        res_predio = self.predio_model.insertar(predio, session)
+                        predio_id = res_predio.inserted_id
 
-                    # 5. Actualizar contador del encuestador
+                        for actividad in predio.get("actividades_productivas", []):
+                            actividad["id_predio"] = predio_id
+                            self.actividad_model.insertar(actividad, session)
+
+                    # 6. Actualizar contador del encuestador
                     self.encuestador_model.incrementar_conteo(cedula_encuestador, session)
                     print(f"Encuesta insertada con ID: {id_encuestado}")
                     

@@ -1,6 +1,5 @@
 from Modelo.base_model import BaseModel
 from pymongo import ASCENDING
-from datetime import datetime
 
 class EncuestadoModel(BaseModel):
     def __init__(self):
