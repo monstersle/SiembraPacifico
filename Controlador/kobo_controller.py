@@ -31,11 +31,11 @@ def recibir_datos():
         
         # Mapeo de encuestado
         datos_filtrados_encuestado = {
-            "departamento_encuesta": datos.get(f"{gpc1}/departamento_encuesta"),
-            "municipio_encuesta": datos.get(f"{gpc1}/municipio_encuesta_002"),
-            "vereda": datos.get(f"{gpc1}/vereda"),
-            "tipo_territorio_encuesta": datos.get(f"{gpc1}/tipo_territorio_encuesta"),
-            "nombre_territorio_encuesta": datos.get(f"{gpc1}/nombre_territorio_encuesta"),
+            "departamento_encuesta": datos.get(f"{gpdb}/departamento_encuesta"),
+            "municipio_encuesta": datos.get(f"{gpdb}/municipio_encuesta_002"),
+            "vereda": datos.get(f"{gpdb}/vereda"),
+            "tipo_territorio_encuesta": datos.get(f"{gpdb}/tipo_territorio_encuesta"),
+            "nombre_territorio_encuesta": datos.get(f"{gpdb}/nombre_territorio_encuesta"),
             "nombres_encuestado": datos.get(f"{gpc1}/nombres_encuestado"),
             "apellidos_encuestado": datos.get(f"{gpc1}/apellidos_encuestado"),
             "tipo_documento": datos.get(f"{gpc1}/tipo_documento"),
@@ -66,8 +66,8 @@ def recibir_datos():
             return None
         
         # Obtener nombres de archivos
-        foto_delantera_filename = datos.get(f"{gpc1}/group_si4by02/foto_delantera")
-        foto_trasera_filename = datos.get(f"{gpc1}/group_si4by02/foto_trasera")
+        foto_delantera_filename = datos.get(f"{gpc1}/group_foto_documento/foto_delantera")
+        foto_trasera_filename = datos.get(f"{gpc1}/group_foto_documento/foto_trasera")
 
         # Obtener URLs desde _attachments
         foto_delantera_url = get_attachment_url(foto_delantera_filename)
