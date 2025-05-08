@@ -4,11 +4,8 @@ import os
 import traceback
 from Servicios.imagen_service import ImagenService
 from Servicios.encuesta_service import EncuestaService
-from pymongo import MongoClient
-from Utiles.mapper import Mapper
 from flask import Blueprint, request, jsonify
 import json
-import requests
 
 # Definir el blueprint
 encuesta_bp = Blueprint('encuesta_bp', __name__)
@@ -18,6 +15,8 @@ imagen_service = ImagenService()
 # Endpoint para recibir los datos de las encuestas de KoboToolbox
 @encuesta_bp.route('/recibir-datos-kobo', methods=['POST'])
 def recibir_datos():
+    gpdb = 'group_datos_basicos'
+    gpc1 = 'group_capitulo1'
     try:
         # Obtener los datos JSON recibidos
         datos = request.get_json(force=True)
@@ -26,24 +25,25 @@ def recibir_datos():
         return jsonify({"error": "No se pudo interpretar el cuerpo como JSON", "detalles": str(e)}), 400
 
     try:
+        
         #Mapeo de encuestador
-        cedula_encuestador = datos.get("group_sp9ki08/cedula_encuestador")
+        cedula_encuestador = datos.get(f"{gpdb}/cedula_encuestador")
         
         # Mapeo de encuestado
         datos_filtrados_encuestado = {
-            "departamento_encuesta": datos.get("group_sp9ki08/departamento_encuesta"),
-            "municipio_encuesta": datos.get("group_sp9ki08/municipio_encuesta_002"),
-            "vereda": datos.get("group_sp9ki08/vereda"),
-            "tipo_territorio_encuesta": datos.get("group_sp9ki08/tipo_territorio_encuesta"),
-            "nombre_territorio_encuesta": datos.get("group_sp9ki08/nombre_territorio_encuesta"),
-            "nombres_encuestado": datos.get("group_zm3rr83/nombres_encuestado"),
-            "apellidos_encuestado": datos.get("group_zm3rr83/apellidos_encuestado"),
-            "tipo_documento": datos.get("group_zm3rr83/tipo_documento"),
-            "numero_documento": datos.get("group_zm3rr83/numero_documento"),
-            "estado_civil": datos.get("group_zm3rr83/estado_civil"),
-            "telefono_encuestado": datos.get("group_zm3rr83/telefono_encuestado"),
-            "correo_encuestado": datos.get("group_zm3rr83/correo_encuestado"),
-            "num_integrantes": datos.get("group_zm3rr83/num_integrantes"),
+            "departamento_encuesta": datos.get(f"{gpc1}/departamento_encuesta"),
+            "municipio_encuesta": datos.get(f"{gpc1}/municipio_encuesta_002"),
+            "vereda": datos.get(f"{gpc1}/vereda"),
+            "tipo_territorio_encuesta": datos.get(f"{gpc1}/tipo_territorio_encuesta"),
+            "nombre_territorio_encuesta": datos.get(f"{gpc1}/nombre_territorio_encuesta"),
+            "nombres_encuestado": datos.get(f"{gpc1}/nombres_encuestado"),
+            "apellidos_encuestado": datos.get(f"{gpc1}/apellidos_encuestado"),
+            "tipo_documento": datos.get(f"{gpc1}/tipo_documento"),
+            "numero_documento": datos.get(f"{gpc1}/numero_documento"),
+            "estado_civil": datos.get(f"{gpc1}/estado_civil"),
+            "telefono_encuestado": datos.get(f"{gpc1}/telefono_encuestado"),
+            "correo_encuestado": datos.get(f"{gpc1}/correo_encuestado"),
+            "num_integrantes": datos.get(f"{gpc1}/num_integrantes"),
         }
         
         
@@ -66,8 +66,8 @@ def recibir_datos():
             return None
         
         # Obtener nombres de archivos
-        foto_delantera_filename = datos.get("group_zm3rr83/group_si4by02/foto_delantera")
-        foto_trasera_filename = datos.get("group_zm3rr83/group_si4by02/foto_trasera")
+        foto_delantera_filename = datos.get(f"{gpc1}/group_si4by02/foto_delantera")
+        foto_trasera_filename = datos.get(f"{gpc1}/group_si4by02/foto_trasera")
 
         # Obtener URLs desde _attachments
         foto_delantera_url = get_attachment_url(foto_delantera_filename)
@@ -90,9 +90,9 @@ def recibir_datos():
 
 
         # Mapeo del predio
-        ubicacion_raw = datos.get("group_sp9ki08/ubicacion_predio", "").split()
+        ubicacion_raw = datos.get(f"{gpdb}/ubicacion_predio", "").split()
         datos_filtrados_predio = {
-            "nombre_predio": datos.get("group_sp9ki08/nombre_predio"),
+            "nombre_predio": datos.get(f"{gpdb}/nombre_predio"),
             "ubicacion_predio": {
                 "latitud": float(ubicacion_raw[0]) if len(ubicacion_raw) > 0 else None,
                 "longitud": float(ubicacion_raw[1]) if len(ubicacion_raw) > 1 else None,
@@ -103,20 +103,23 @@ def recibir_datos():
 
         # Mapeo del núcleo familiar
         nucleo_familiar = []
-        if "group_zm3rr83/group_bz3ok18" in datos and isinstance(datos["group_zm3rr83/group_bz3ok18"], list):
-            for integrante in datos["group_zm3rr83/group_bz3ok18"]:
+        if f"{gpc1}/group_bz3ok18" in datos and isinstance(datos[f"{gpc1}/group_bz3ok18"], list):
+            for integrante in datos[f"{gpc1}/group_bz3ok18"]:
                 nucleo_familiar.append({
-                    "tipo_integrante": integrante.get("group_zm3rr83/group_bz3ok18/tipo_integrante"),
-                    "otro_tipo_integrante": integrante.get("group_zm3rr83/group_bz3ok18/otro_tipo_integrante"),
-                    "sexo_integrante": integrante.get("group_zm3rr83/group_bz3ok18/sexo_integrante"),
-                    "edad_integrante": integrante.get("group_zm3rr83/group_bz3ok18/edad_integrante"),
-                    "leer_escribir": integrante.get("group_zm3rr83/group_bz3ok18/leer_escribir"),
-                    "nivel_escolaridad": integrante.get("group_zm3rr83/group_bz3ok18/nivel_escolaridad"),
-                    "estudia_actualmente": integrante.get("group_zm3rr83/group_bz3ok18/estudia_actualmente"),
-                    "recibe_ingreso": integrante.get("group_zm3rr83/group_bz3ok18/recibe_ingreso"),
-                    "tiene_discapacidad": integrante.get("group_zm3rr83/group_bz3ok18/tiene_discapacidad"),
-                    "grupo_etnico": integrante.get("group_zm3rr83/group_bz3ok18/grupo_etnico"),
-                    "ocupacion_actual": integrante.get("group_zm3rr83/group_bz3ok18/ocupacion_actual")
+                    "tipo_integrante": integrante.get(f"{gpc1}/group_integrante/tipo_integrante"),
+                    "otro_tipo_integrante": integrante.get(f"{gpc1}/group_integrante/otro_tipo_integrante"),
+                    "sexo_integrante": integrante.get(f"{gpc1}/group_integrante/sexo_integrante"),
+                    "edad_integrante": integrante.get(f"{gpc1}/group_integrante/edad_integrante"),
+                    "leer_escribir": integrante.get(f"{gpc1}/group_integrante/leer_escribir"),
+                    "nivel_escolaridad": integrante.get(f"{gpc1}/group_integrante/nivel_escolaridad"),
+                    "estudia_actualmente": integrante.get(f"{gpc1}/group_integrante/estudia_actualmente"),
+                    "recibe_ingreso": integrante.get(f"{gpc1}/group_integrante/recibe_ingreso"),
+                    "cual_ingreso": integrante.get(f"{gpc1}/group_integrante/cual_ingreso"),
+                    "embarazo_lactando": integrante.get(f"{gpc1}/group_integrante/embarazo_lactando"),
+                    "tiene_discapacidad": integrante.get(f"{gpc1}/group_integrante/tiene_discapacidad"),
+                    "tipo_discapacidad": integrante.get(f"{gpc1}/group_integrante/tipo_discapacidad"),
+                    "grupo_etnico": integrante.get(f"{gpc1}/group_integrante/grupo_etnico"),
+                    "ocupacion_actual": integrante.get(f"{gpc1}/group_integrante/ocupacion_actual")
                 })
 
         datos_encuesta = {
