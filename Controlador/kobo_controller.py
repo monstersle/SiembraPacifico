@@ -4,11 +4,8 @@ import os
 import traceback
 from Servicios.imagen_service import ImagenService
 from Servicios.encuesta_service import EncuestaService
-from pymongo import MongoClient
-from Utiles.mapper import Mapper
 from flask import Blueprint, request, jsonify
 import json
-import requests
 
 # Definir el blueprint
 encuesta_bp = Blueprint('encuesta_bp', __name__)
