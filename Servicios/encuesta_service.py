@@ -66,7 +66,7 @@ class EncuestaService:
                         id_predio = res_predio.inserted_id
                         
                     # 6. Procesar avtividades productivas del predio
-                    for actividad in datos_encuesta.get("actividades", []):
+                    for actividad in datos_encuesta.get("actividades_productivas", []):
                         actividad["id_predio"] = id_predio
                         self.actividad_model.insertar(actividad, session)
 

@@ -106,6 +106,7 @@ def recibir_datos():
 
         # Mapeo del núcleo de predios
         nucleo_predios = []
+        actividades_productivas = []
         if f"{gpc2}/group_informacion_predio" in datos and isinstance(datos[f"{gpc2}/group_informacion_predio"], list):
             for predio in datos[f"{gpc2}/group_informacion_predio"]:
                 nucleo_predios.append({
@@ -134,22 +135,21 @@ def recibir_datos():
                     "num_actividades": predio.get(f"{gpc2}/group_informacion_predio/group_area_productiva/num_actividades")
                 })
 
-        # Mapeo de actividades
-        actividades = []
-        actividades_key = f"{gpc2}/group_informacion_predio/group_area_productiva/group_informacion_actividad"
-        if actividades_key in predio and isinstance(predio[actividades_key], list):
-            for actividad in predio[actividades_key]:
-                actividades.append({
-                    "actividad_predio": actividad.get(f"{actividades_key}/actividad_predio"),
-                    "area_actividad": actividad.get(f"{actividades_key}/area_actividad"),
-                    "comprador_actividad": actividad.get(f"{actividades_key}/comprador_actividad"),
-                    "etapa_actividad": actividad.get(f"{actividades_key}/etapa_actividad"),
-                    "tiempo_actividad": actividad.get(f"{actividades_key}/tiempo_actividad"),
-                    "unidades_actividad": actividad.get(f"{actividades_key}/unidades_actividad"),
-                    "registros_produccion": actividad.get(f"{actividades_key}/registros_produccion"),
-                    "ventas_actividad": actividad.get(f"{actividades_key}/ventas_actividad"),
-                    "desarrollo_actividad": actividad.get(f"{actividades_key}/desarrollo_actividad"),
-                })
+                # Mapeo de actividades
+                actividades_key = f"{gpc2}/group_informacion_predio/group_area_productiva/group_informacion_actividad"
+                if actividades_key in predio and isinstance(predio[actividades_key], list):
+                    for actividad in predio[actividades_key]:
+                        actividades_productivas.append({
+                            "actividad_predio": actividad.get(f"{actividades_key}/actividad_predio"),
+                            "area_actividad": actividad.get(f"{actividades_key}/area_actividad"),
+                            "comprador_actividad": actividad.get(f"{actividades_key}/comprador_actividad"),
+                            "etapa_actividad": actividad.get(f"{actividades_key}/etapa_actividad"),
+                            "tiempo_actividad": actividad.get(f"{actividades_key}/tiempo_actividad"),
+                            "unidades_actividad": actividad.get(f"{actividades_key}/unidades_actividad"),
+                            "registros_produccion": actividad.get(f"{actividades_key}/registros_produccion"),
+                            "ventas_actividad": actividad.get(f"{actividades_key}/ventas_actividad"),
+                            "desarrollo_actividad": actividad.get(f"{actividades_key}/desarrollo_actividad"),
+                        })
 
         # Mapeo del núcleo familiar
         nucleo_familiar = []
@@ -181,7 +181,7 @@ def recibir_datos():
             "nucleo_familiar": nucleo_familiar,
             "foto_doc_id": foto_doc_id,
             "nucleo_predios": nucleo_predios,
-            "actividades": actividades
+            "actividades_productivas": actividades_productivas
         }
         # Guardar datos en MongoDB
         resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)
