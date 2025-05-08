@@ -9,14 +9,27 @@ class BaseModel:
         self.id_prefix = id_prefix
         self.get_colombia_time = get_colombia_time()
         self._ensure_indexes()
+        self._initialize_counter()
 
     def _ensure_indexes(self):
-        pass  # Las subclases deben implementar si necesitan índices adicionales
+        pass  
+    
+    def _get_next_id(self):
+        result = self.db["counters"].find_one_and_update(
+            {"_id": self.collection_name},
+            {"$inc": {"seq": 1}},
+            return_document=True,
+            upsert=True
+        )
+        return f"{self.id_prefix}{result['seq']}"
+
     
     def _get_colombia_time(self):
         return self.get_colombia_time
 
     def insertar(self, data, session=None):
+        custom_id = self._get_next_id()
+        data["_id"] = custom_id
         data.update({
             "fecha_creacion": self._get_colombia_time(),
             "fecha_actualizacion": self._get_colombia_time()
@@ -33,3 +46,17 @@ class BaseModel:
             {"$set": data},
             session=session
         )
+        
+    #contador para los registros en la bd
+    def _initialize_counter(self):
+        if not self.db["counters"].find_one({"_id": self.collection_name}):
+            initial_seq = {
+                "encuestadores": 20250000,
+                "predios": 100000,
+                "encuestados": 300000
+            }.get(self.collection_name, 1)  # Por defecto, inicia en 1
+
+            self.db["counters"].insert_one({
+                "_id": self.collection_name,
+                "seq": initial_seq
+            })
