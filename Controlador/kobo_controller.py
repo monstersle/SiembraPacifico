@@ -31,10 +31,21 @@ def recibir_datos():
         #Mapeo de encuestador
         cedula_encuestador = datos.get(f"{gpdb}/cedula_encuestador")
         
+        # Obtener la clave válida para el municipio de la encuesta
+        municipio_key = None
+        for clave in [
+            f"{gpdb}/municipio_encuesta_001", 
+            f"{gpdb}/municipio_encuesta_002", 
+            f"{gpdb}/municipio_encuesta_003"
+        ]:
+            valor = datos.get(clave)
+            if valor and valor != "null":
+                municipio_key = valor
+                break
         # Mapeo de encuestado
         datos_filtrados_encuestado = {
             "departamento_encuesta": datos.get(f"{gpdb}/departamento_encuesta"),
-            "municipio_encuesta": datos.get(f"{gpdb}/municipio_encuesta_002"),
+            "municipio_encuesta": datos.get(f"{gpdb}/{municipio_key}"),
             "vereda": datos.get(f"{gpdb}/vereda"),
             "tipo_territorio_encuesta": datos.get(f"{gpdb}/tipo_territorio_encuesta"),
             "nombre_territorio_encuesta": datos.get(f"{gpdb}/nombre_territorio_encuesta"),
