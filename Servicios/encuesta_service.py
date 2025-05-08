@@ -44,7 +44,7 @@ class EncuestaService:
                     
                     # 2. Procesar encuestado
                     encuestado_data = datos_encuesta["encuestado"]
-                    encuestado_data["id_encuestador"] = id_encuestador
+                    encuestado_data["id_encuestador"] = id_encuestador #hace la relacion con el encuestador
                     res_encuestado = self.encuestado_model.insertar(encuestado_data, session)
                     id_encuestado = res_encuestado.inserted_id
                     
@@ -54,9 +54,14 @@ class EncuestaService:
                         # Si ya tenemos un ID, es porque las imágenes fueron procesadas previamente
                         print(f"Referencias de fotos asociadas al encuestado: {foto_doc_id}")
 
+                    # procesar predio
+                    predio_data = datos_encuesta["predio"]
+                    predio_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
+                    res_predio = self.predio_model.insertar(predio_data, session)
+                    
                     # 4. Procesar núcleo familiares
                     for miembro in datos_encuesta.get("nucleo_familiar", []):
-                        miembro["id_encuestado"] = id_encuestado
+                        miembro["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
                         self.nf_model.insertar(miembro, session)
                     
                     # 5. Procesar nucleo predios
@@ -67,7 +72,7 @@ class EncuestaService:
                         
                     # 6. Procesar avtividades productivas del predio
                     for actividad in datos_encuesta.get("actividades_productivas", []):
-                        actividad["id_predio"] = id_predio
+                        actividad["id_predio"] = id_predio #hace la relacion con el predio
                         self.actividad_model.insertar(actividad, session)
 
                     # 7. Actualizar contador del encuestador
