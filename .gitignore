@@ -15,8 +15,7 @@ __pycache__/
 *.pyc
 
 SiembraPacifico/Servicios/test_imagen_service.py
-SiembraPacifico\Utiles\kobo_mapper.py
-SiembraPacifico\Utiles\mapper.py
+SiembraPacifico/Controlador/test_data.json
 # --- Archivos de configuración sensibles ---
 .env          # Variables de entorno
 config/       # Carpeta con configuraciones (si no debe subirse)

@@ -20,8 +20,11 @@ def recibir_datos():
     gpc2 = 'group_capitulo2'
     
     try:
-        # Obtener los datos JSON recibidos
+        
+        #with open('test/test_data.json', encoding='utf-8') as f: # para preubas en local
+            # Obtener los datos JSON recibidos
         datos = request.get_json(force=True)
+            #datos = json.load(f)
         print("Datos recibidos:", json.dumps(datos, indent=4, ensure_ascii=False))
     except Exception as e:
         return jsonify({"error": "No se pudo interpretar el cuerpo como JSON", "detalles": str(e)}), 400

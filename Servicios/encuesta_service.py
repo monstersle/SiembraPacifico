@@ -55,18 +55,19 @@ class EncuestaService:
                         print(f"Referencias de fotos asociadas al encuestado: {foto_doc_id}")
 
                     # procesar predio
-                    predio_data = datos_encuesta["predio"]
+                    predio_data = datos_encuesta["predio"] #nombre_predio
                     predio_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
                     res_predio = self.predio_model.insertar(predio_data, session)
                     
                     # 4. Procesar núcleo familiares
                     for miembro in datos_encuesta.get("nucleo_familiar", []):
                         miembro["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
-                        self.nf_model.insertar(miembro, session)
+                        self.nf_model.insertar(miembro, session) # inserta cada miembro del nucleo familiar
                     
                     # 5. Procesar nucleo predios
-                    for predio in datos_encuesta.get("nucleo_predios", []):
-                        predio["id_encuestado"] = id_encuestado
+                    for predio in datos_encuesta.get("nucleo_predios", []): #itera sobre la cant predios
+                        predio["id_encuestado"] = id_encuestado                 #ejemplo: nombre_predio_001, nombre_predio_002, etc
+                        predio["id_encuestador"] = id_encuestador               #hace la relacion con el encuestador 
                         res_predio = self.predio_model.insertar(predio, session)
                         id_predio = res_predio.inserted_id
                         
