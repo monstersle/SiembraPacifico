@@ -5,7 +5,7 @@ from pymongo import ASCENDING
 
 class FotoDocumentoModel(BaseModel):
     def __init__(self):
-        super().__init__("foto_documento", "FD")
+        super().__init__("fotos_documentos", "FD")
         self._ensure_indexes()
 
     def _ensure_indexes(self):

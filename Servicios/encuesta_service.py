@@ -56,9 +56,9 @@ class EncuestaService:
                         # Aquí podrías actualizar la referencia si es necesario
                     
                     # 3. Procesar predio
-                    predio_data = datos_encuesta["predio"]
-                    predio_data["id_encuestado"] = id_encuestado
-                    self.predio_model.insertar(predio_data, session)
+                    #predio_data = datos_encuesta["predio"]
+                    #predio_data["id_encuestado"] = id_encuestado
+                    #self.predio_model.insertar(predio_data, session)
                     
                     # 4. Procesar núcleo familiares
                     for miembro in datos_encuesta.get("nucleo_familiar", []):
@@ -69,10 +69,10 @@ class EncuestaService:
                     for predio in datos_encuesta.get("nucleo_predios", []):
                         predio["id_encuestado"] = id_encuestado
                         res_predio = self.predio_model.insertar(predio, session)
-                        predio_id = res_predio.inserted_id
+                        id_predio = res_predio.inserted_id
 
                         for actividad in predio.get("actividades_productivas", []):
-                            actividad["id_predio"] = predio_id
+                            actividad["id_predio"] = id_predio
                             self.actividad_model.insertar(actividad, session)
 
                     # 6. Actualizar contador del encuestador

@@ -5,7 +5,7 @@ from pymongo import ASCENDING
 
 class actividadModel(BaseModel):
     def __init__(self):
-        super().__init__("actividad", "ACT")
+        super().__init__("actividades", "ACT")
 
     def _ensure_indexes(self):
         self.collection.create_index(

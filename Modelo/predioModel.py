@@ -8,8 +8,3 @@ class PredioModel(BaseModel):
     def __init__(self):
         super().__init__("predios", "PRD")
 
-    def _ensure_indexes(self):
-        self.collection.create_index(
-            [("id_encuestado", ASCENDING)],
-            name="idx_id_encuestado_predio"
-        )
