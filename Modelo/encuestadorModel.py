@@ -6,6 +6,7 @@ from pymongo import ASCENDING
 
 class EncuestadorModel(BaseModel):
     def __init__(self):
+        
         super().__init__("encuestadores", "ENCR")
         
     def _ensure_indexes(self):
@@ -15,6 +16,14 @@ class EncuestadorModel(BaseModel):
             name="idx_cedula_encuestador"
         )
         
+    
+    def mapeo_encuestador(self, data: dict):
+        datos_filtrados_encuestador = {
+            "cedula_encuestador": data.get(f"{self.gpdb}/cedula_encuestador"),
+            #creo que falta nombre y codigo
+        }
+        return datos_filtrados_encuestador
+    
     def insertar(self, data, session=None):
         data.setdefault("activo", True)
         data.setdefault("conteo_encuestados", 0)

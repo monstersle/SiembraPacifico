@@ -4,7 +4,6 @@ import sys
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from flask import Flask
-import config.database as database
 from Controlador.kobo_controller import encuesta_bp
 from Controlador.encuestador_controller import encuestador_bp
 

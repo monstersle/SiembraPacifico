@@ -6,7 +6,7 @@ from Modelo.encuestadoModel import EncuestadoModel
 from Modelo.predioModel import PredioModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
 from Modelo.foto_documentoModel import FotoDocumentoModel
-from Modelo.actividadModel import actividadModel
+from Modelo.actividadModel import ActividadModel
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -20,7 +20,7 @@ class EncuestaService:
         self.nf_model = NucleoFamiliarModel()
         self.foto_documento_model = FotoDocumentoModel()
         self.imagen_service = ImagenService()
-        self.actividad_model = actividadModel()
+        self.actividad_model = ActividadModel()
         
         # Obtenemos la conexión a la base de datos
         self.db = get_db()
@@ -65,16 +65,17 @@ class EncuestaService:
                         self.nf_model.insertar(miembro, session) # inserta cada miembro del nucleo familiar
                     
                     # 5. Procesar nucleo predios
-                    for predio in datos_encuesta.get("nucleo_predios", []): #itera sobre la cant predios
-                        predio["id_encuestado"] = id_encuestado                 #ejemplo: nombre_predio_001, nombre_predio_002, etc
-                        predio["id_encuestador"] = id_encuestador               #hace la relacion con el encuestador 
-                        res_predio = self.predio_model.insertar(predio, session)
+                    for predio in datos_encuesta.get("nucleo_predios", []):
+                        predio_data = {k: v for k, v in predio.items() if k != "actividades"}  # Datos del predio sin las actividades
+                        predio_data["id_encuestado"] = id_encuestado
+                        res_predio = self.predio_model.insertar(predio_data, session)
                         id_predio = res_predio.inserted_id
                         
-                    # 6. Procesar avtividades productivas del predio
-                    for actividad in datos_encuesta.get("actividades_productivas", []):
-                        actividad["id_predio"] = id_predio #hace la relacion con el predio
-                        self.actividad_model.insertar(actividad, session)
+                        # 6. Procesar actividades productivas de este predio específico
+                        actividades = predio.get("actividades", [])
+                        for actividad in actividades:
+                            actividad["id_predio"] = id_predio  # Relacionar con el predio correcto
+                            self.actividad_model.insertar(actividad, session)
 
                     # 7. Actualizar contador del encuestador
                     self.encuestador_model.incrementar_conteo(cedula_encuestador, session)

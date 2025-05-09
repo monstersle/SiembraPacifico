@@ -11,11 +11,13 @@ from app import app
 def test_recibir_datos_kobo():
     with app.test_client() as client:
         # 1. Cargar los datos JSON desde el archivo
+        current_dir = os.path.dirname(os.path.abspath(__file__))
+        json_path = os.path.join(current_dir, 'test_data.json')
         try:
-            with open('test_data.json', 'r', encoding='utf-8') as f:
+            with open(json_path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
         except FileNotFoundError:
-            print(f"❌ Error: No se encontró el archivo test_data.json")
+            print(f"❌ Error: No se encontró el archivo test_data.json en {json_path}")
             return
         except json.JSONDecodeError:
             print(f"❌ Error: El archivo test_data.json no contiene un JSON válido")

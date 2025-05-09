@@ -8,6 +8,10 @@ class BaseModel:
         self.collection_name = collection_name
         self.id_prefix = id_prefix
         self.get_colombia_time = get_colombia_time()
+        self.gpdb = 'group_datos_basicos'
+        self.gpc1 = 'group_capitulo1'
+        self.gpc2 = 'group_capitulo2'
+        self.gpcgi= f"{self.gpc1}/group_integrante"
         self._ensure_indexes()
         self._initialize_counter()
 
