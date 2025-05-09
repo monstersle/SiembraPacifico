@@ -34,21 +34,30 @@ def recibir_datos():
         #Mapeo de encuestador
         cedula_encuestador = datos.get(f"{gpdb}/cedula_encuestador")
         
-        # Obtener la clave válida para el municipio de la encuesta
-        municipio_key = None
-        for clave in [
+        # Obtener la clave valida para el municipio de la encuesta
+        municipio_key = [  # podria ir en utilidades
             f"{gpdb}/municipio_encuesta_001", 
             f"{gpdb}/municipio_encuesta_002", 
-            f"{gpdb}/municipio_encuesta_003"
-        ]:
-            valor = datos.get(clave)
-            if valor and valor != "null":
-                municipio_key = valor
-                break
+            f"{gpdb}/municipio_encuesta_003", 
+            f"{gpdb}/municipio_encuesta_004"]
+
+        def primer_mun_no_null(datos, municipio_key): # podria ir en utilidades
+            """
+            Retorna la primera clave de municipio con valor no nulo
+            o None si ninguna existe.
+            """
+            for key in municipio_key:
+                if datos.get(key) is not None:
+                    return key
+                else:
+                    print(f"El campo {key} es nulo")
+            return None
+
+        municipio = primer_mun_no_null(datos, municipio_key)
         # Mapeo de encuestado
         datos_filtrados_encuestado = {
             "departamento_encuesta": datos.get(f"{gpdb}/departamento_encuesta"),
-            "municipio_encuesta": datos.get(f"{gpdb}/{municipio_key}"),
+            "municipio_encuesta": datos.get((municipio)),
             "vereda": datos.get(f"{gpdb}/vereda"),
             "tipo_territorio_encuesta": datos.get(f"{gpdb}/tipo_territorio_encuesta"),
             "nombre_territorio_encuesta": datos.get(f"{gpdb}/nombre_territorio_encuesta"),
@@ -63,7 +72,7 @@ def recibir_datos():
         }
         
         
-        def get_attachment_url(filename):
+        def get_attachment_url(filename):  # podria ir en utilidades
             if not filename or "_attachments" not in datos:
                 return None
             
@@ -115,7 +124,7 @@ def recibir_datos():
                 "altitud": float(ubicacion_raw[2]) if len(ubicacion_raw) > 2 else None,
                 "precision": float(ubicacion_raw[3]) if len(ubicacion_raw) > 3 else None
             },
-            "num_predios": datos.get(f"{gpc1}/num_predios"),
+            "num_predios": datos.get(f"{gpc2}/num_predios"),
         }
 
         # Mapeo del núcleo de predios
@@ -164,26 +173,40 @@ def recibir_datos():
                             "ventas_actividad": actividad.get(f"{actividades_key}/ventas_actividad"),
                             "desarrollo_actividad": actividad.get(f"{actividades_key}/desarrollo_actividad"),
                         })
+        
+        gpcgi= f"{gpc1}/group_integrante"
 
+        def obtener_gp_etnico(integrante, gpcgi): # podria ir en utilidades
+            """
+            Retorna el grupo étnico del encuestado, porque esta la parte otro.
+            """
+            grupo_etnico = integrante.get(f"{gpcgi}/grupo_etnico")
+            if grupo_etnico == "otro":
+                return integrante.get(f"{gpcgi}/otro_grupo_etnico")
+            else:
+                print("selecciono grupo etnico")
+                return grupo_etnico
+        
         # Mapeo del núcleo familiar
         nucleo_familiar = []
-        if f"{gpc1}/group_bz3ok18" in datos and isinstance(datos[f"{gpc1}/group_bz3ok18"], list):
-            for integrante in datos[f"{gpc1}/group_bz3ok18"]:
+        if gpcgi in datos and isinstance(datos[gpcgi], list):
+            for integrante in datos[gpcgi]:
+                grupo_etnico = obtener_gp_etnico(integrante, gpcgi)
                 nucleo_familiar.append({
-                    "tipo_integrante": integrante.get(f"{gpc1}/group_integrante/tipo_integrante"),
-                    "otro_tipo_integrante": integrante.get(f"{gpc1}/group_integrante/otro_tipo_integrante"),
-                    "sexo_integrante": integrante.get(f"{gpc1}/group_integrante/sexo_integrante"),
-                    "edad_integrante": integrante.get(f"{gpc1}/group_integrante/edad_integrante"),
-                    "leer_escribir": integrante.get(f"{gpc1}/group_integrante/leer_escribir"),
-                    "nivel_escolaridad": integrante.get(f"{gpc1}/group_integrante/nivel_escolaridad"),
-                    "estudia_actualmente": integrante.get(f"{gpc1}/group_integrante/estudia_actualmente"),
-                    "recibe_ingreso": integrante.get(f"{gpc1}/group_integrante/recibe_ingreso"),
-                    "cual_ingreso": integrante.get(f"{gpc1}/group_integrante/cual_ingreso"),
-                    "embarazo_lactando": integrante.get(f"{gpc1}/group_integrante/embarazo_lactando"),
-                    "tiene_discapacidad": integrante.get(f"{gpc1}/group_integrante/tiene_discapacidad"),
-                    "tipo_discapacidad": integrante.get(f"{gpc1}/group_integrante/tipo_discapacidad"),
-                    "grupo_etnico": integrante.get(f"{gpc1}/group_integrante/grupo_etnico"),
-                    "ocupacion_actual": integrante.get(f"{gpc1}/group_integrante/ocupacion_actual")
+                    "tipo_integrante": integrante.get(f"{gpcgi}/tipo_integrante"),
+                    "otro_tipo_integrante": integrante.get(f"{gpcgi}/otro_tipo_integrante"), # aqui tambien va una validacion por ende se que se puede reutilizar esa logica en varias partes
+                    "sexo_integrante": integrante.get(f"{gpcgi}/sexo_integrante"),
+                    "edad_integrante": integrante.get(f"{gpcgi}/edad_integrante"),
+                    "leer_escribir": integrante.get(f"{gpcgi}/leer_escribir"),
+                    "nivel_escolaridad": integrante.get(f"{gpcgi}/nivel_escolaridad"),
+                    "estudia_actualmente": integrante.get(f"{gpcgi}/estudia_actualmente"),
+                    "recibe_ingreso": integrante.get(f"{gpcgi}/recibe_ingreso"),
+                    "cual_ingreso": integrante.get(f"{gpcgi}/cual_ingreso"),
+                    "embarazo_lactando": integrante.get(f"{gpcgi}/embarazo_lactando"),
+                    "tiene_discapacidad": integrante.get(f"{gpcgi}/tiene_discapacidad"),
+                    "tipo_discapacidad": integrante.get(f"{gpcgi}/tipo_discapapacidad"),
+                    "grupo_etnico": grupo_etnico,
+                    "ocupacion_actual": integrante.get(f"{gpcgi}/ocupacion_actual")
                 })
 
         datos_encuesta = {
