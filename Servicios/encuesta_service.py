@@ -40,13 +40,14 @@ class EncuestaService:
                     if not encuestador_existente: #No sera necesario
                         raise ValueError(f"El encuestador con cédula {cedula_encuestador} no está registrado.")
                     
-                    id_encuestador = encuestador_existente["_id"]
+                    id_encuestador = encuestador_existente["cedula_encuestador"]
                     
                     # 2. Procesar encuestado
                     encuestado_data = datos_encuesta["encuestado"]
+                    numero_documento = encuestado_data.get("numero_documento")
                     encuestado_data["id_encuestador"] = id_encuestador #hace la relacion con el encuestador
-                    res_encuestado = self.encuestado_model.insertar(encuestado_data, session)
-                    id_encuestado = res_encuestado.inserted_id
+                    self.encuestado_model.insertar(encuestado_data, session)
+                    id_encuestado = numero_documento#res_encuestado.inserted_id
                     
                     # Procesar imágenes del documento del encuestado si existe
                     foto_doc_id = datos_encuesta.get("foto_doc_id")
@@ -57,7 +58,7 @@ class EncuestaService:
                     # procesar predio
                     predio_data = datos_encuesta["predio"] #nombre_predio
                     predio_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
-                    res_predio = self.predio_model.insertar(predio_data, session)
+                    self.predio_model.insertar(predio_data, session)
                     
                     # 4. Procesar núcleo familiares
                     for miembro in datos_encuesta.get("nucleo_familiar", []):

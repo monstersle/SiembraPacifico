@@ -27,9 +27,6 @@ actividad_productiva = ActividadModel()
 # Endpoint para recibir los datos de las encuestas de KoboToolbox
 @encuesta_bp.route('/recibir-datos-kobo', methods=['POST'])
 def recibir_datos():
-    gpdb = 'group_datos_basicos'
-    gpc1 = 'group_capitulo1'
-    gpc2 = 'group_capitulo2'
     
     try:
         
@@ -62,13 +59,11 @@ def recibir_datos():
         else:
             print("No se encontraron imágenes para procesar.")
 
-
-
         datos_encuesta = {
             "encuestador": cedula_encuestador,
             "encuestado": datos_filtrados_encuestado, 
             "predio": datos_filtrados_predio,
-            "nucleo_familiar": datos_filtrados_nucleo_familiar, # voy aquí
+            "nucleo_familiar": datos_filtrados_nucleo_familiar,
             "foto_doc_id": foto_doc_id,
             "nucleo_predios": datos_filtrados_nucleo_predios,
             "actividades_productivas": datos_filtrados_actividades_productivas
