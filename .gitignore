@@ -17,7 +17,8 @@ __pycache__/
 SiembraPacifico/Servicios/test_imagen_service.py
 SiembraPacifico/test
 # --- Archivos de configuración sensibles ---
-.env          # Variables de entorno
+#.env  
+# Variables de entorno
 config/       # Carpeta con configuraciones (si no debe subirse)
 
 # --- Logs y archivos temporales ---
