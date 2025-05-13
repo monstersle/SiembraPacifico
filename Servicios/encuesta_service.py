@@ -36,19 +36,19 @@ class EncuestaService:
                     encuestador_data = datos_encuesta["encuestador"]
                     cedula_encuestador = encuestador_data.get("cedula_encuestador")
 
-                    
-                    encuestador_existente = self.encuestador_model.buscar_por_cedula(cedula_encuestador)
                     """"
+                    encuestador_existente = self.encuestador_model.buscar_por_cedula(cedula_encuestador)
+                    
                     if not encuestador_existente: #No sera necesario
                         raise ValueError(f"El encuestador con cédula {cedula_encuestador} no está registrado.")
-                    """
-                    id_encuestador = encuestador_existente["cedula_encuestador"]
                     
+                    id_encuestador = encuestador_existente["cedula_encuestador"]
+                    """
                     
                     # 2. Procesar encuestado
                     encuestado_data = datos_encuesta["encuestado"]
                     numero_documento = encuestado_data.get("numero_documento")
-                    encuestado_data["id_encuestador"] = id_encuestador #hace la relacion con el encuestador
+                    #encuestado_data["id_encuestador"] = id_encuestador #hace la relacion con el encuestador
                     self.encuestado_model.insertar(encuestado_data, session)
                     id_encuestado = numero_documento#res_encuestado.inserted_id
                     
