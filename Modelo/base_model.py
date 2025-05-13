@@ -11,7 +11,9 @@ class BaseModel:
         self.gpdb = 'group_datos_basicos'
         self.gpc1 = 'group_capitulo1'
         self.gpc2 = 'group_capitulo2'
+        self.gpc3 = 'group_capitulo3'
         self.gpcgi= f"{self.gpc1}/group_integrante"
+        self.gpcga= f"{self.gpc2}/group_informacion_predio"
         self._ensure_indexes()
         self._initialize_counter()
 
