@@ -12,6 +12,7 @@ from Modelo.foto_documentoModel import FotoDocumentoModel
 from Modelo.predioModel import PredioModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
 from Modelo.actividadModel import ActividadModel
+from Modelo.ViviendaModel import ViviendaModel
 
 # Definir el blueprint
 encuesta_bp = Blueprint('encuesta_bp', __name__)
@@ -23,6 +24,8 @@ foto_documento_model = FotoDocumentoModel()
 predio_model = PredioModel()
 nucleo_familiar = NucleoFamiliarModel()
 actividad_productiva = ActividadModel()
+vivienda_model = ViviendaModel()
+
 
 # Endpoint para recibir los datos de las encuestas de KoboToolbox
 @encuesta_bp.route('/recibir-datos-kobo', methods=['POST'])
@@ -43,6 +46,7 @@ def recibir_datos():
         datos_filtrados_predio = predio_model.mapeo_predio(datos)
         datos_filtrados_nucleo_familiar = nucleo_familiar.mapeo_nucleo_familiar(datos)
         datos_filtrados_nucleo_predios, datos_filtrados_actividades_productivas = predio_model.mapeo_nucleo_predios(datos)
+        datos_filtrados_vivienda = vivienda_model.mapeo_vivienda(datos)
         
         print("URL delantera:", datos_foto["foto_delantera"])
         print("URL trasera:", datos_foto["foto_trasera"])
@@ -66,7 +70,9 @@ def recibir_datos():
             "nucleo_familiar": datos_filtrados_nucleo_familiar,
             "foto_doc_id": foto_doc_id,
             "nucleo_predios": datos_filtrados_nucleo_predios,
-            "actividades_productivas": datos_filtrados_actividades_productivas
+            "actividades_productivas": datos_filtrados_actividades_productivas,
+            "vivienda": datos_filtrados_vivienda
+            
         }
         # Guardar datos en MongoDB
         resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)
