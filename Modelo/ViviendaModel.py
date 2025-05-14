@@ -8,7 +8,7 @@ Encuestado_Model = EncuestadoModel()
 
 class ViviendaModel(BaseModel):
     def __init__(self):
-        super().__init__("Vivienda", "PRD")
+        super().__init__("Vivienda", "VVD")
 
     def _ensure_indexes(self):
         self.collection.create_index(

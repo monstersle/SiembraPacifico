@@ -17,7 +17,7 @@ class EncuestadoModel(BaseModel):
     def _ensure_indexes(self):
         self.collection.create_index(
             [("numero_documento", ASCENDING)],
-            unique=True,
+            unique=False,
             name="idx_numero_documento"
         )
         self.collection.create_index(
