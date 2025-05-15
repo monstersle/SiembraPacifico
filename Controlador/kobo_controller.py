@@ -12,7 +12,7 @@ from Modelo.foto_documentoModel import FotoDocumentoModel
 from Modelo.predioModel import PredioModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
 from Modelo.actividadModel import ActividadModel
-from Modelo.ViviendaModel import ViviendaModel
+from Modelo.ViviendaModel import viviendaModel
 
 # Definir el blueprint
 encuesta_bp = Blueprint('encuesta_bp', __name__)
@@ -24,7 +24,7 @@ foto_documento_model = FotoDocumentoModel()
 predio_model = PredioModel()
 nucleo_familiar = NucleoFamiliarModel()
 actividad_productiva = ActividadModel()
-vivienda_model = ViviendaModel()
+vivienda_model = viviendaModel()
 
 
 # Endpoint para recibir los datos de las encuestas de KoboToolbox
