@@ -6,7 +6,7 @@ from Modelo.encuestadoModel import EncuestadoModel
 
 Encuestado_Model = EncuestadoModel()
 
-class ViviendaModel(BaseModel):
+class viviendaModel(BaseModel):
     def __init__(self):
         super().__init__("Vivienda", "VVD")
 
@@ -29,7 +29,7 @@ class ViviendaModel(BaseModel):
         "agua_residuales_vivienda": data.get(f"{self.gpc3}/aguas_residuales_vivienda"),
         "energia_cocina_vivienda": data.get(f"{self.gpc3}/energia_cocina_vivienda"),
         "eliminar_basura": data.get(f"{self.gpc3}/eliminar_basura"),
-        "num_personas_habitacion": data.get(f"{self.gpc3}/num_personas_habitacion"),
+        "num_personas_habitacion": data.get(f"{self.gpc3}/num_personas_habitacion"),-
         "ninos_acceso_a": data.get(f"{self.gpc3}/ninos_acceso_a"),
         "acceso_salud": data.get(f"{self.gpc3}/acceso_salud"),
         "otro_acceso_salud": data.get(f"{self.gpc3}/otro_acceso_salud"),

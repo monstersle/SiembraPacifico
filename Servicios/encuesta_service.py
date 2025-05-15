@@ -7,6 +7,7 @@ from Modelo.predioModel import PredioModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
 from Modelo.foto_documentoModel import FotoDocumentoModel
 from Modelo.actividadModel import ActividadModel
+from Modelo.ViviendaModel import viviendaModel
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -21,6 +22,7 @@ class EncuestaService:
         self.foto_documento_model = FotoDocumentoModel()
         self.imagen_service = ImagenService()
         self.actividad_model = ActividadModel()
+        self.vivienda_model = viviendaModel()
         
         # Obtenemos la conexión a la base de datos
         self.db = get_db()
@@ -44,6 +46,7 @@ class EncuestaService:
                     
                     id_encuestador = encuestador_existente["cedula_encuestador"]
                     """
+                    
                     
                     # 2. Procesar encuestado
                     encuestado_data = datos_encuesta["encuestado"]
@@ -81,6 +84,10 @@ class EncuestaService:
                     predio_data = datos_encuesta["predio"] #nombre_predio
                     predio_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
                     self.predio_model.insertar(predio_data, session)
+                    
+                    vivienda_data = datos_encuesta["vivienda"] #nombre_predio
+                    vivienda_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
+                    self.vivienda_model.insertar(vivienda_data, session)
                     
                     # 4. Procesar núcleo familiares
                     for miembro in datos_encuesta.get("nucleo_familiar", []):
