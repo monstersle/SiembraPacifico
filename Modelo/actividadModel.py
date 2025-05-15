@@ -27,7 +27,8 @@ class ActividadModel(BaseModel):
                     "registros_produccion": actividad.get(f"{actividades_key}/registros_produccion"),
                     "ventas_actividad": actividad.get(f"{actividades_key}/ventas_actividad"),
                     "desarrollo_actividad": actividad.get(f"{actividades_key}/desarrollo_actividad"),
-                    "num_actividades": actividad.get(f"{actividades_key}/num_actividades")
+                    "num_actividades": actividad.get(f"{self.gpc2}/num_actividades")
+                    
                     
                 }
                 actividades.append(datos_actividad)
