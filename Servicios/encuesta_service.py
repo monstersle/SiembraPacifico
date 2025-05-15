@@ -48,9 +48,28 @@ class EncuestaService:
                     # 2. Procesar encuestado
                     encuestado_data = datos_encuesta["encuestado"]
                     numero_documento = encuestado_data.get("numero_documento")
+                    
+                     # Verificar si el encuestado ya existe
+                    encuestado_existente = self.encuestado_model.buscar_por_numero_documento(numero_documento)
+                    
+                    if encuestado_existente:
+                        # Actualizar el encuestado existente
+                        self.encuestado_model.actualizar_por_numero_documento(
+                            numero_documento,
+                            encuestado_data,
+                            session
+                        )
+                        id_encuestado = numero_documento
+                        print(f"Encuestado actualizado: {id_encuestado}")
+                    else:
+                        # Insertar nuevo encuestado
+                        self.encuestado_model.insertar(encuestado_data, session)
+                        id_encuestado = numero_documento
+                        print(f"Nuevo encuestado insertado: {id_encuestado}")
                     #encuestado_data["id_encuestador"] = id_encuestador #hace la relacion con el encuestador
-                    self.encuestado_model.insertar(encuestado_data, session)
-                    id_encuestado = numero_documento#res_encuestado.inserted_id
+                    
+                    #self.encuestado_model.insertar(encuestado_data, session)
+                    #id_encuestado = numero_documento#res_encuestado.inserted_id
                     
                     # Procesar imágenes del documento del encuestado si existe
                     foto_doc_id = datos_encuesta.get("foto_doc_id")
