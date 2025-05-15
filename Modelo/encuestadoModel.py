@@ -13,7 +13,8 @@ class EncuestadoModel(BaseModel):
         f"{self.gpdb}/municipio_encuesta_002", 
         f"{self.gpdb}/municipio_encuesta_003", 
         f"{self.gpdb}/municipio_encuesta_004"]
-        
+    
+    """"    
     def _ensure_indexes(self):
         self.collection.create_index(
             [("numero_documento", ASCENDING)],
@@ -28,7 +29,7 @@ class EncuestadoModel(BaseModel):
             [("fecha_creacion", ASCENDING)],
             name="idx_fecha_creacion"
         )
-        
+    """    
 
     def mapeo_encuestado(self, data: dict):
         municipio = Util.primer_mun_no_null(data, self.municipio_keys)

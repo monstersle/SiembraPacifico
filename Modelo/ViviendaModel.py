@@ -40,7 +40,7 @@ class ViviendaModel(BaseModel):
         "distancia_escuela": data.get(f"{self.gpc3}/group_informacion_desplazamien/distancia_escuela"),
         "medio_transporte": data.get(f"{self.gpc3}/medio_transporte"),
         "otro_medio_transporte": data.get(f"{self.gpc3}/otro_medio_transporte"),
-        "": data.get(f"{self.gpc3}/"),
+        #"": data.get(f"{self.gpc3}/"),
         }
         
         return datos_filtrados_vivienda
