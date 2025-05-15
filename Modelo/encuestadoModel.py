@@ -47,7 +47,7 @@ class EncuestadoModel(BaseModel):
         "estado_civil": data.get(f"{self.gpc1}/estado_civil"),
         "telefono_encuestado": data.get(f"{self.gpc1}/telefono_encuestado"),
         "correo_encuestado": data.get(f"{self.gpc1}/correo_encuestado"),
-        "num_integrantes": data.get(f"{self.gpc1}/num_integrantes")
+        "num_integrantes": data.get(f"{self.gpc2}/num_integrantes")
         }
         return datos_filtrados_encuestado
 
