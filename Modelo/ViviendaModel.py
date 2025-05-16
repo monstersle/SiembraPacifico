@@ -20,7 +20,7 @@ class viviendaModel(BaseModel):
 
         datos_filtrados_vivienda = {
         "energia_electrica_vivienda": data.get(f"{self.gpc3}/energia_electrica_vivienda"),
-        "material_vivienda_piso": data.get(f"{self.gpc3}/veredagroup_material_vivienda/material_vivienda_piso"),
+        "material_vivienda_piso": data.get(f"{self.gpc3}/group_material_vivienda/material_vivienda_piso"),
         "material_vivienda_paredes": data.get(f"{self.gpc3}/group_material_vivienda/material_vivienda_paredes"),
         "material_vivienda_techo": data.get(f"{self.gpc3}/group_material_vivienda/material_vivienda_techo"),
         "agua_vivienda": data.get(f"{self.gpc3}/agua_vivienda"),
