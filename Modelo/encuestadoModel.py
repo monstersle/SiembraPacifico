@@ -43,6 +43,7 @@ class EncuestadoModel(BaseModel):
         "nombres_encuestado": data.get(f"{self.gpc1}/nombres_encuestado"),
         "apellidos_encuestado": data.get(f"{self.gpc1}/apellidos_encuestado"),
         "tipo_documento": data.get(f"{self.gpc1}/tipo_documento"),
+        "otro_tipo_documento": data.get(f"{self.gpc1}/otro_tipo_documento"),
         "numero_documento": data.get(f"{self.gpc1}/numero_documento"),
         "estado_civil": data.get(f"{self.gpc1}/estado_civil"),
         "telefono_encuestado": data.get(f"{self.gpc1}/telefono_encuestado"),

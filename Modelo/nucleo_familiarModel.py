@@ -33,6 +33,12 @@ class NucleoFamiliarModel(BaseModel):
                     "tiene_discapacidad": integrante.get(f"{self.gpcgi}/tiene_discapacidad"),
                     "tipo_discapacidad": integrante.get(f"{self.gpcgi}/tipo_discapapacidad"),
                     "grupo_etnico": grupo_etnico,
+                    "otro_grupo_etnico": integrante.get(f"{self.gpcgi}/otro_grupo_etnico"),
+                    "empleado_en": integrante.get(f"{self.gpcgi}/empleado_en"),
+                    "independiente_en": integrante.get(f"{self.gpcgi}/independiente_en"),
+                    "otra_ocupacion": integrante.get(f"{self.gpcgi}/otra_ocupacion"),
+                    "regimen_salud": integrante.get(f"{self.gpcgi}/regimen_salud"),
+                    "grupo_atencion_especial": integrante.get(f"{self.gpcgi}/grupo_atencion_especial"),
                     "ocupacion_actual": integrante.get(f"{self.gpcgi}/ocupacion_actual")
                     
                 })
