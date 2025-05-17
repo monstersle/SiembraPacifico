@@ -50,6 +50,7 @@ class PredioModel(BaseModel):
                     "unidad_medida_predio": predio_raw.get(f"{self.gpc2}/group_informacion_predio/group_area_predio/unidad_medida_predio"),
                     "area_predio": predio_raw.get(f"{self.gpc2}/group_informacion_predio/group_area_predio/area_predio"),
                     "uso_predio": predio_raw.get(f"{self.gpc2}/group_informacion_predio/uso_predio"),
+                    "porcentaje_conservacion": predio_raw.get(f"{self.gpc2}/group_informacion_predio/group_porcentaje_uso/porcentaje_conservacion"),
                     "porcentaje_productivo": predio_raw.get(f"{self.gpc2}/group_informacion_predio/group_porcentaje_uso/porcentaje_productivo"),
                     "relieve_predio": predio_raw.get(f"{self.gpc2}/group_informacion_predio/relieve_predio"),
                     "predio_afectado_por": predio_raw.get(f"{self.gpc2}/group_informacion_predio/predio_afectado_por"),
