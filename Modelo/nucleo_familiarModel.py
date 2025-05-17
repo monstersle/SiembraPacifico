@@ -34,6 +34,7 @@ class NucleoFamiliarModel(BaseModel):
                     "tipo_discapacidad": integrante.get(f"{self.gpcgi}/tipo_discapapacidad"),
                     "grupo_etnico": grupo_etnico,
                     "ocupacion_actual": integrante.get(f"{self.gpcgi}/ocupacion_actual")
+                    
                 })
                 
         return nucleo_familiar
