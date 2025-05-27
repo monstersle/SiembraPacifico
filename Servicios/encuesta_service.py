@@ -101,11 +101,11 @@ class EncuestaService:
                         res_predio = self.predio_model.insertar(predio_data, session)
                         id_predio = res_predio.inserted_id
                         
-                        # 6. Procesar actividades productivas de este predio específico
-                        actividades = predio.get("actividades", [])
-                        for actividad in actividades:
-                            actividad["id_predio"] = id_predio  # Relacionar con el predio correcto
-                            self.actividad_model.insertar(actividad, session)
+                    # 6. Procesar actividades productivas de este predio específico
+                    actividades = predio.get("actividades", [])
+                    for actividad in actividades:
+                        actividad["id_predio"] = id_predio  # Relacionar con el predio correcto
+                        self.actividad_model.insertar(actividad, session)
 
                     # 7. Actualizar contador del encuestador
                     self.encuestador_model.incrementar_conteo(cedula_encuestador, session)

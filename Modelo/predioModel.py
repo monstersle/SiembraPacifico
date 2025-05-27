@@ -34,7 +34,7 @@ class PredioModel(BaseModel):
         
         nucleo_predios = []
         if f"{self.gpc2}/group_informacion_predio" in data and isinstance(data[f"{self.gpc2}/group_informacion_predio"], list):
-            for predio_raw in data[f"{self.gpc2}/group_informacion_predio"]:
+            for predio_raw in data[f"{self.gpc2}"]:
                 actividades_productivas = []  # Crear lista de actividades para cada predio
                 datos_predio = {
                     "nombre_predio": predio_raw.get(f"{self.gpc2}/group_informacion_predio/nombre_predio"), #se debe verificar... aqui creo debe ir una iteracion por cantidad de predios
