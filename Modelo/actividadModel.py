@@ -34,7 +34,7 @@ class ActividadModel(BaseModel):
                     "desarrollo_actividad": actividad.get(f"{actividades_key}/desarrollo_actividad"),
                     "otro_municipio": actividad.get(f"/{self.gpcga}group_area_productiva/group_informacion_actividad/otro_municipio"),
                     "otro_desarrollo_actividad": predio_raw.get(f"{self.gpcga}group_area_productiva/group_informacion_actividad/otro_desarrollo_actividad"),
-                    "almacenamiento_agua_actividad": actividad.get(f"{self.gpc2}/almacenamiento_agua_actividad"),
+                    "almacenamiento_agua_actividad": predio_raw.get(f"{self.gpc2}/almacenamiento_agua_actividad"),
                     "otro_almacenamiento_agua": actividad.get(f"/otro_almacenamiento_agua"),
                     "acceso_a": actividad.get(f"{actividades_key}/acceso_a"),
                     "vias_acceso": actividad.get(f"{actividades_key}/vias_acceso"),
