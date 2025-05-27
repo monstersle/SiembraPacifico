@@ -13,7 +13,7 @@ class ActividadModel(BaseModel):
             name="idx_id_predio"
         )
 
-    def mapeo_actividad(self, predio_raw: dict, actividades_key: str, data: dict):
+    def mapeo_actividad(self, data: dict, predio_raw: dict, actividades_key: str):
         actividades = []
         if actividades_key in predio_raw and isinstance(predio_raw[actividades_key], list):
             for actividad in predio_raw[actividades_key]:
