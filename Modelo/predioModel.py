@@ -71,7 +71,7 @@ class PredioModel(BaseModel):
                     "actividades": []  # Campo para almacenar las actividades asociadas a este predio
                 }
                 actividades = actividad_model.mapeo_actividad(
-                predio_raw, f"{self.gpc2}/group_informacion_predio/group_area_productiva/group_informacion_actividad")
+                predio_raw, f"{self.gpc2}")
                 datos_predio["actividades"] = actividades
                 
                 nucleo_predios.append(datos_predio)
