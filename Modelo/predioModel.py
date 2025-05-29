@@ -19,7 +19,7 @@ class PredioModel(BaseModel):
     def mapeo_predio(self, data: dict):
         ubicacion_raw = data.get(f"{self.gpdb}/ubicacion_predio", "").split()
         datos_filtrados_predio = {
-            "nombre_predio": data.get(f"{self.gpdb}/nombre_predio"),
+            #"nombre_predio": data.get(f"{self.gpdb}/nombre_predio"),
             "ubicacion_predio": {
                 "latitud": float(ubicacion_raw[0]) if len(ubicacion_raw) > 0 else None,
                 "longitud": float(ubicacion_raw[1]) if len(ubicacion_raw) > 1 else None,

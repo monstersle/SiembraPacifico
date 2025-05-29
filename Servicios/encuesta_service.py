@@ -85,9 +85,16 @@ class EncuestaService:
                     predio_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
                     self.predio_model.insertar(predio_data, session)
                     
+                
                     vivienda_data = datos_encuesta["vivienda"] #nombre_predio
                     vivienda_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
                     self.vivienda_model.insertar(vivienda_data, session)
+                    
+                    #procesar cabeceras de actividades
+                    actividadCabecera_data = datos_encuesta["actividades_cabecera"] #nombre_predio
+                    actividadCabecera_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
+                    self.actividad_model.insertar(actividadCabecera_data, session)
+                    
                     
                     # 4. Procesar núcleo familiares
                     for miembro in datos_encuesta.get("nucleo_familiar", []):

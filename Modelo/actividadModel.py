@@ -12,6 +12,22 @@ class ActividadModel(BaseModel):
             [("id_predio", ASCENDING)],
             name="idx_id_predio"
         )
+        
+    def mapeo_actividad_cabecera(self, data: dict):
+        #ubicacion_raw = data.get(f"{self.gpdb}/ubicacion_predio", "").split()
+        datos_filtrados_actividad_cabecera = {
+            "almacenamiento_agua_actividad": data.get(f"{self.gpc2}/almacenamiento_agua_actividad")
+            #"nombre_predio": data.get(f"{self.gpdb}/nombre_predio"),
+            #"ubicacion_predio": {
+            #   "latitud": float(ubicacion_raw[0]) if len(ubicacion_raw) > 0 else None,
+            #    "longitud": float(ubicacion_raw[1]) if len(ubicacion_raw) > 1 else None,
+            #    "altitud": float(ubicacion_raw[2]) if len(ubicacion_raw) > 2 else None,
+            #    "precision": float(ubicacion_raw[3]) if len(ubicacion_raw) > 3 else None
+            #},
+            #"num_predios": data.get(f"{self.gpc2}/num_predios")
+        }
+        return datos_filtrados_actividad_cabecera
+    
 
     def mapeo_actividad(self, predio_raw: dict, actividades_key: str):
         actividades = []
@@ -34,7 +50,7 @@ class ActividadModel(BaseModel):
                     "desarrollo_actividad": actividad.get(f"{actividades_key}/desarrollo_actividad"),
                     "otro_municipio": actividad.get(f"/{self.gpcga}group_area_productiva/group_informacion_actividad/otro_municipio"),
                     "otro_desarrollo_actividad": predio_raw.get(f"{self.gpcga}group_area_productiva/group_informacion_actividad/otro_desarrollo_actividad"),
-                    "almacenamiento_agua_actividad": predio_raw.get(f"{self.gpc2}/almacenamiento_agua_actividad"),
+                    #"almacenamiento_agua_actividad": predio_raw.get(f"{self.gpc2}/almacenamiento_agua_actividad"),
                     "otro_almacenamiento_agua": actividad.get(f"/otro_almacenamiento_agua"),
                     "acceso_a": actividad.get(f"{actividades_key}/acceso_a"),
                     "vias_acceso": actividad.get(f"{actividades_key}/vias_acceso"),
