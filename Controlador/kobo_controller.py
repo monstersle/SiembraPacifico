@@ -47,7 +47,7 @@ def recibir_datos():
         datos_filtrados_nucleo_familiar = nucleo_familiar.mapeo_nucleo_familiar(datos)
         datos_filtrados_nucleo_predios, datos_filtrados_actividades_productivas = predio_model.mapeo_nucleo_predios(datos)
         datos_filtrados_vivienda = vivienda_model.mapeo_vivienda(datos)
-        datos_filtrados_actividades_cabecera = ActividadModel.mapeo_actividad_cabecera(datos)
+        datos_filtrados_actividades_cabecera = actividad_productiva.mapeo_actividad_cabecera(datos)
         
         
         print("URL delantera:", datos_foto["foto_delantera"])
