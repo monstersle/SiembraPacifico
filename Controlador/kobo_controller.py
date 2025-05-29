@@ -47,6 +47,8 @@ def recibir_datos():
         datos_filtrados_nucleo_familiar = nucleo_familiar.mapeo_nucleo_familiar(datos)
         datos_filtrados_nucleo_predios, datos_filtrados_actividades_productivas = predio_model.mapeo_nucleo_predios(datos)
         datos_filtrados_vivienda = vivienda_model.mapeo_vivienda(datos)
+        datos_filtrados_actividades_cabecera = ActividadModel.mapeo_actividad_cabecera(datos)
+        
         
         print("URL delantera:", datos_foto["foto_delantera"])
         print("URL trasera:", datos_foto["foto_trasera"])
@@ -71,7 +73,8 @@ def recibir_datos():
             "foto_doc_id": foto_doc_id,
             "nucleo_predios": datos_filtrados_nucleo_predios,
             "actividades_productivas": datos_filtrados_actividades_productivas,
-            "vivienda": datos_filtrados_vivienda
+            "vivienda": datos_filtrados_vivienda,
+            "actividades_cabecera": datos_filtrados_actividades_cabecera
             
         }
         # Guardar datos en MongoDB
