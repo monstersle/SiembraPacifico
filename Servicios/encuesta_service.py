@@ -92,7 +92,7 @@ class EncuestaService:
                     
                     #procesar cabeceras de actividades
                     actividadCabecera_data = datos_encuesta["actividades_cabecera"] #nombre actividades
-                    actividadCabecera_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
+                    actividadCabecera_data["id_predio"] = id_encuestado #hace la relacion con el predio
                     self.actividad_model.insertar(actividadCabecera_data, session)
                     
                     
