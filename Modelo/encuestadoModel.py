@@ -2,6 +2,8 @@ from Modelo.base_model import BaseModel
 from pymongo import ASCENDING
 from Utiles.util import Util
 
+util = Util()
+
 class EncuestadoModel(BaseModel):
 
     def __init__(self):
@@ -32,7 +34,11 @@ class EncuestadoModel(BaseModel):
 
     def mapeo_encuestado(self, data: dict):
         municipio = Util.primer_mun_no_null(data, self.municipio_keys)
-
+        #tipo_documento = Util.obtener_campo_otro(data, f"{self.gpc1}/tipo_documento", f"{self.gpc1}/otro_tipo_documento")
+        tipo_documento, otro_tipo_documento = util.obtener_campo_otro(
+            data,
+            f"{self.gpc1}/tipo_documento",
+            f"{self.gpc1}/otro_tipo_documento")
         datos_filtrados_encuestado = {
         "departamento_encuesta": data.get(f"{self.gpdb}/departamento_encuesta"),
         "municipio_encuesta": data.get((municipio)),
@@ -41,7 +47,8 @@ class EncuestadoModel(BaseModel):
         "nombre_territorio_encuesta": data.get(f"{self.gpdb}/nombre_territorio_encuesta"),
         "nombres_encuestado": data.get(f"{self.gpc1}/nombres_encuestado"),
         "apellidos_encuestado": data.get(f"{self.gpc1}/apellidos_encuestado"),
-        "tipo_documento": data.get(f"{self.gpc1}/tipo_documento"),
+        "tipo_documento": tipo_documento,
+        **({"otro_tipo_documento": otro_tipo_documento} if otro_tipo_documento else {}),
         "numero_documento": data.get(f"{self.gpc1}/numero_documento"),
         "estado_civil": data.get(f"{self.gpc1}/estado_civil"),
         "telefono_encuestado": data.get(f"{self.gpc1}/telefono_encuestado"),
