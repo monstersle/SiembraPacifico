@@ -14,7 +14,6 @@ class ActividadModel(BaseModel):
         )
         
     def mapeo_actividad_cabecera(self, data: dict):
-        #ubicacion_raw = data.get(f"{self.gpdb}/ubicacion_predio", "").split()
         datos_filtrados_actividad_cabecera = {
             "almacenamiento_agua_actividad": data.get(f"{self.gpc2}/almacenamiento_agua_actividad"),
             "otro_almacenamiento_agua": data.get(f"{self.gpc2}/otro_almacenamiento_agua"),
@@ -67,33 +66,7 @@ class ActividadModel(BaseModel):
                     "ventas_actividad": actividad.get(f"{actividades_key}/ventas_actividad"),
                     "desarrollo_actividad": actividad.get(f"{actividades_key}/desarrollo_actividad"),
                     "otro_municipio": actividad.get(f"/{self.gpcga}group_area_productiva/group_informacion_actividad/otro_municipio"),
-                    "otro_desarrollo_actividad": predio_raw.get(f"{self.gpcga}group_area_productiva/group_informacion_actividad/otro_desarrollo_actividad"),
-                    #"almacenamiento_agua_actividad": predio_raw.get(f"{self.gpc2}/almacenamiento_agua_actividad"),
-                    #"otro_almacenamiento_agua": actividad.get(f"/otro_almacenamiento_agua"),
-                    #"acceso_a": actividad.get(f"{actividades_key}/acceso_a"),
-                    #"vias_acceso": actividad.get(f"{actividades_key}/vias_acceso"),
-                    #"estado_vias": actividad.get(f"{actividades_key}/estado_vias"),
-                    #"vias_habilitadas": actividad.get(f"{actividades_key}/vias_habilitadas"),
-                    #"agua_actividad": actividad.get(f"{actividades_key}/agua_actividad"),
-                    #"dificultades_uso_agua":actividad.get(f"{actividades_key}/dificultades_uso_agua"),
-                    #"desecho_aguas": actividad.get(f"{actividades_key}/desecho_aguas"),
-                    #"energia_actividad": actividad.get(f"{actividades_key}/energia_actividad"),
-                    #"otra_energia_actividad": actividad.get(f"{actividades_key}/otra_energia_actividad"),
-                    #"practicas_actividad": actividad.get(f"{actividades_key}/practicas_actividad"),
-                    #"otra_practica_actividad": actividad.get(f"{actividades_key}/otra_practica_actividad"),
-                    #"quimicos_actividad": actividad.get(f"{actividades_key}/quimicos_actividad"),
-                    #"control_plagas": actividad.get(f"{actividades_key}/control_plagas"),
-                    #"capacitacion_quimicos": actividad.get(f"{actividades_key}/capacitacion_quimicos"),
-                    #"insumo_actividad": actividad.get(f"{actividades_key}/insumo_actividad"),
-                    #"capacitacion_insumos": actividad.get(f"{actividades_key}/capacitacion_insumos"),
-                    #"desecho_contenedores": actividad.get(f"{actividades_key}/desecho_contenedores"),
-                    #"otro_desecho_contenedores": actividad.get(f"{actividades_key}/otro_desecho_contenedores"),
-                    #"participacion_actividades": actividad.get(f"{actividades_key}/participacion_actividades"),
-                    #"otra_participacion_actividades": actividad.get(f"{actividades_key}/otra_participacion_actividades"),
-                    #"promotores_actividades": actividad.get(f"{actividades_key}/promotores_actividades"),
-                    #"otro_promotor_actividades": actividad.get(f"{actividades_key}/otro_promotor_actividades"),
-                    #"acuerdos_comunidad": actividad.get(f"{actividades_key}/acuerdos_comunidad"),
-                    #"otros_acuerdos_comunidad": actividad.get(f"{actividades_key}/otros_acuerdos_comunidad")
+                    "otro_desarrollo_actividad": predio_raw.get(f"{self.gpcga}group_area_productiva/group_informacion_actividad/otro_desarrollo_actividad")
                 }
                 actividades.append(datos_actividad)
                 

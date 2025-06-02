@@ -5,9 +5,18 @@ from Modelo.base_model import BaseModel
 from pymongo import ASCENDING
 from Utiles.util import Util
 
+util = Util()
+
 class NucleoFamiliarModel(BaseModel):
     def __init__(self):
         super().__init__("nucleos_familiares", "NUC")
+        self.empleos = {
+            'otro': f"{self.gpcgi}/otra_ocupacion",
+            'empleado': f"{self.gpcgi}/empleado_en",
+            'independiente': f"{self.gpcgi}/independiente_en"
+        }
+        
+        self.etnia = f"{self.gpcgi}/grupo_etnico"
 
     def _ensure_indexes(self):
         self.collection.create_index(
@@ -18,29 +27,29 @@ class NucleoFamiliarModel(BaseModel):
         nucleo_familiar = []
         if self.gpcgi in data and isinstance(data[self.gpcgi], list):
             for integrante in data[self.gpcgi]:
-                grupo_etnico = Util.obtener_gp_etnico(integrante, self.gpcgi)
+                recibe_ingreso, cual_ingreso = util.obtener_condicional(integrante, f"{self.gpcgi}/recibe_ingreso", f"{self.gpcgi}/cual_ingreso")  
+                tipo_integrante, otro_tipo_integrante = util.obtener_campo_otro(integrante, f"{self.gpcgi}/tipo_integrante", f"{self.gpcgi}/otro_tipo_integrante")
+                grupo_etnico, otro_grupo_etnico = util.obtener_campo_otro(integrante, f"{self.gpcgi}/grupo_etnico", f"{self.gpcgi}/otro_grupo_etnico")
+                ocupacion_actual, detalle_ocupacion = Util.obtener_ocupacion(integrante, f"{self.gpcgi}/ocupacion_actual", self.empleos)
+                tiene_discapacidad, tipo_discapacidad = util.agregar_a_lista(integrante, f"{self.gpcgi}/tiene_discapacidad", f"{self.gpcgi}/tipo_discapapacidad")
+                
                 nucleo_familiar.append({
-                    "tipo_integrante": integrante.get(f"{self.gpcgi}/tipo_integrante"),
-                    "otro_tipo_integrante": integrante.get(f"{self.gpcgi}/otro_tipo_integrante"), # aqui tambien va una validacion por ende se que se puede reutilizar esa logica en varias partes
+                    "tipo_integrante": tipo_integrante,
+                    **({"otro_tipo_integrante": otro_tipo_integrante} if otro_tipo_integrante else {}),
                     "sexo_integrante": integrante.get(f"{self.gpcgi}/sexo_integrante"),
                     "edad_integrante": integrante.get(f"{self.gpcgi}/edad_integrante"),
                     "leer_escribir": integrante.get(f"{self.gpcgi}/leer_escribir"),
                     "nivel_escolaridad": integrante.get(f"{self.gpcgi}/nivel_escolaridad"),
                     "estudia_actualmente": integrante.get(f"{self.gpcgi}/estudia_actualmente"),
-                    "recibe_ingreso": integrante.get(f"{self.gpcgi}/recibe_ingreso"),
-                    "cual_ingreso": integrante.get(f"{self.gpcgi}/cual_ingreso"),
+                    "recibe_ingreso": recibe_ingreso,
+                    **({"cual_ingreso": cual_ingreso} if cual_ingreso else {}),
                     "embarazo_lactando": integrante.get(f"{self.gpcgi}/embarazo_lactando"),
-                    "tiene_discapacidad": integrante.get(f"{self.gpcgi}/tiene_discapacidad"),
-                    "tipo_discapacidad": integrante.get(f"{self.gpcgi}/tipo_discapapacidad"),
+                    "tiene_discapacidad": tiene_discapacidad, #integrante.get(f"{self.gpcgi}/tiene_discapacidad"),
+                    **({"tipo_discapacidad": tipo_discapacidad} if tipo_discapacidad else {}), #integrante.get(f"{self.gpcgi}/tipo_discapapacidad"),
                     "grupo_etnico": grupo_etnico,
-                    "otro_grupo_etnico": integrante.get(f"{self.gpcgi}/otro_grupo_etnico"),
-                    "empleado_en": integrante.get(f"{self.gpcgi}/empleado_en"),
-                    "independiente_en": integrante.get(f"{self.gpcgi}/independiente_en"),
-                    "otra_ocupacion": integrante.get(f"{self.gpcgi}/otra_ocupacion"),
-                    "regimen_salud": integrante.get(f"{self.gpcgi}/regimen_salud"),
-                    "grupo_atencion_especial": integrante.get(f"{self.gpcgi}/grupo_atencion_especial"),
-                    "ocupacion_actual": integrante.get(f"{self.gpcgi}/ocupacion_actual")
-                    
+                    **({"otro_grupo_etnico": otro_grupo_etnico} if otro_grupo_etnico else {}),
+                    "ocupacion_actual": ocupacion_actual,#integrante.get(f"{self.gpcgi}/ocupacion_actual")
+                    **({"detalle_ocupacion": detalle_ocupacion} if detalle_ocupacion else {})
                 })
                 
         return nucleo_familiar
