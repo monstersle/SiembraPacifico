@@ -105,6 +105,23 @@ def obtener_encuestado_completo(encuestado_id):
 def encuesta():
     return render_template('Encuesta.html')
 
+@encuestador_bp.route("/api/encuestados", methods=["GET"])
+def listar_encuestados():
+    try:
+        db = get_db()
+        encuestados = db.encuestados.find()
+        resultado = []
+
+        for e in encuestados:
+            resultado.append({
+                "id": str(e["_id"]),
+                "nombres_encuestado": e.get("nombres_encuestado", ""),
+                "tipo_documento": e.get("tipo_documento", "")
+            })
+
+        return jsonify(resultado), 200
+    except Exception as e:
+        return jsonify({"error": "Error interno", "detalle": str(e)}), 500
 
 
 # @encuestador_bp.route("/encuestadores/<encuestador_id>/info-completa", methods=["GET"])
