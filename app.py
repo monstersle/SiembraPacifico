@@ -6,7 +6,6 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from flask import Flask
 from Controlador.kobo_controller import encuesta_bp
 from Controlador.encuestador_controller import encuestador_bp
-from Vista import Encuesta
 
 
 def create_app():
