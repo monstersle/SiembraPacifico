@@ -98,5 +98,5 @@ def recibir_datos():
 # Ruta de prueba para ver que el servidor esté corriendo
 @encuesta_bp.route('/')
 def index():
-    return render_template('index.html')
+    return render_template('Vista/index.html')
 # 'Servidor Flask funcionando correctamente por el equipo de SiembraPacifico los mas asperos del pedazo ', 200
