@@ -37,7 +37,7 @@
             <div class="card mb-3">
               <div class="card-body">
                 <h5 class="card-title" onclick="toggleInformacion('${encuestado.id}', '${divId}')">
-                  ${encuestado.nombre || 'Sin nombre'} - ${encuestado.cedula || 'Sin cédula'}
+                  ${encuestado.nombres_encuestado || 'Sin nombre'} - ${encuestado.tipo_documento || 'Sin cédula'}
                 </h5>
                 <div id="${divId}" class="info-extra card-body border-top">
                   <p>Cargando información...</p>

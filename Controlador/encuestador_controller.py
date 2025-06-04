@@ -88,8 +88,8 @@ def obtener_encuestado_completo(encuestado_id):
         response = {
             "encuestado": {
                 "id": str(encuestado["_id"]),
-                "nombre": encuestado.get("nombre", ""),
-                "cedula": encuestado.get("cedula", "")
+                "nombres_encuestado": encuestado.get("nombres_encuestado", ""),
+                "tipo_documento": encuestado.get("tipo_documento", "")
             },
             "vivienda": vivienda,
             "nucleos_familiares": nucleos,
