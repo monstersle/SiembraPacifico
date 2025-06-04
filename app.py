@@ -6,6 +6,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from flask import Flask
 from Controlador.kobo_controller import encuesta_bp
 from Controlador.encuestador_controller import encuestador_bp
+from Vista import Encuesta
 
 
 def create_app():
@@ -16,7 +17,10 @@ def create_app():
     app.register_blueprint(encuesta_bp)
     app.register_blueprint(encuestador_bp)
     
+    
     return app
+
+
 
 app = create_app()
 
