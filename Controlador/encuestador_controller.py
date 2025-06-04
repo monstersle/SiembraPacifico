@@ -51,7 +51,7 @@ def obtener_encuestador_por_cedula(cedula_encuestador):
 def obtener_encuestados():
     try:
         db = get_db()
-        encuestados = list(db.encuestado.find({}, {"nombre": 1, "cedula": 1}))
+        encuestados = list(db.encuestados.find({}, {"nombre": 1, "cedula": 1}))
         
         for encuestado in encuestados:
             encuestado["id"] = str(encuestado["_id"])
@@ -71,7 +71,7 @@ def obtener_encuestado_completo(encuestado_id):
 
         db = get_db()
         
-        encuestado = db.encuestado.find_one({"_id": encuestado_oid})
+        encuestado = db.encuestados.find_one({"_id": encuestado_oid})
         if not encuestado:
             return jsonify({"error": "Encuestado no encontrado"}), 404
 
