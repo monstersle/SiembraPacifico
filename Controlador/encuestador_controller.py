@@ -64,20 +64,26 @@ def obtener_encuestados():
 @encuestador_bp.route("/api/encuestado/<encuestado_id>", methods=["GET"])
 def obtener_encuestado_completo(encuestado_id):
     try:
-        try:
-            encuestado_oid = ObjectId(encuestado_id)
-        except InvalidId:
-            return jsonify({"error": "ID no válido"}), 400
+        # try:
+        #     encuestado_oid = ObjectId(encuestado_id)
+        # except InvalidId:
+        #     return jsonify({"error": "ID no válido"}), 400
 
         db = get_db()
         
-        encuestado = db.encuestados.find_one({"_id": encuestado_oid})
+        encuestado = db.encuestados.find_one({"_id": encuestado_id})
         if not encuestado:
             return jsonify({"error": "Encuestado no encontrado"}), 404
+        
+        vivienda = db.Vivienda.find_one({"id_encuestado": encuestado_id}) or {}
+        nucleos = list(db.nucleos_familiares.find({"id_encuestado": encuestado_id}))
+        predios = list(db.predio.find({"id_encuestado": encuestado_id}))
 
-        vivienda = db.Vivienda.find_one({"id_encuestado": encuestado_oid}) or {}
-        nucleos = list(db.nucleos_familiares.find({"id_encuestado": encuestado_oid}))
-        predios = list(db.predio.find({"id_encuestado": encuestado_oid}))
+
+
+        # vivienda = db.Vivienda.find_one({"id_encuestado": encuestado_oid}) or {}
+        # nucleos = list(db.nucleos_familiares.find({"id_encuestado": encuestado_oid}))
+        # predios = list(db.predio.find({"id_encuestado": encuestado_oid}))
 
         response = {
             "encuestado": {
