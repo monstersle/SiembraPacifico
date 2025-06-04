@@ -4,7 +4,7 @@ import os
 import traceback
 from Servicios.imagen_service import ImagenService
 from Servicios.encuesta_service import EncuestaService
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, request, jsonify, render_template
 import json
 from Modelo.encuestadoModel import EncuestadoModel
 from Modelo.encuestadorModel import EncuestadorModel
@@ -98,4 +98,5 @@ def recibir_datos():
 # Ruta de prueba para ver que el servidor esté corriendo
 @encuesta_bp.route('/')
 def index():
-    return 'Servidor Flask funcionando correctamente por el equipo de SiembraPacifico los mas asperos del pedazo ', 200
+    return render_template('index.html')
+# 'Servidor Flask funcionando correctamente por el equipo de SiembraPacifico los mas asperos del pedazo ', 200
