@@ -9,7 +9,7 @@ from Controlador.encuestador_controller import encuestador_bp
 
 
 def create_app():
-    app = Flask(__name__, template_folder='Vista', static_folder='Vista\assets')
+    app = Flask(__name__, template_folder='Vista', static_folder='Vista/assets')
     #database.init_app(app)  # Inicializar la configuración y la conexión a la BD
 
     # Registrar el blueprint para las rutas de encuesta
