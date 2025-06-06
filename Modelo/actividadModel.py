@@ -13,7 +13,6 @@ class ActividadModel(BaseModel):
             name="idx_id_predio"
         )
 
-    #Esta es una prueba
     def mapeo_actividad_cabecera(self, data: dict):
         #ubicacion_raw = data.get(f"{self.gpdb}/ubicacion_predio", "").split()
         datos_filtrados_actividad_cabecera = {
