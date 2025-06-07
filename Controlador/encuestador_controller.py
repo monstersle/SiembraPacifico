@@ -39,3 +39,66 @@ def obtener_encuestador_por_cedula(cedula_encuestador):
     except Exception as e:
         print("linea 40")
         return jsonify({"error": str(e)}), 500
+
+
+@encuestador_bp.route("/api/encuestado/<encuestado_id>", methods=["GET"])
+def obtener_encuestado_completo(encuestado_id):
+    try:
+        # try:
+        #     encuestado_oid = ObjectId(encuestado_id)
+        # except InvalidId:
+        #     return jsonify({"error": "ID no válido"}), 400
+
+        db = get_db()
+        
+        encuestado = db.encuestados.find_one({"_id": encuestado_id})
+        if not encuestado:
+            return jsonify({"error": "Encuestado no encontrado"}), 404
+        
+        vivienda = db.Vivienda.find_one({"id_encuestado": encuestado_id}) or {}
+        nucleos = list(db.nucleos_familiares.find({"id_encuestado": encuestado_id}))
+        predios = list(db.predio.find({"id_encuestado": encuestado_id}))
+
+
+
+        # vivienda = db.Vivienda.find_one({"id_encuestado": encuestado_oid}) or {}
+        # nucleos = list(db.nucleos_familiares.find({"id_encuestado": encuestado_oid}))
+        # predios = list(db.predio.find({"id_encuestado": encuestado_oid}))
+
+        response = {
+            "encuestado": {
+                "id": str(encuestado["_id"]),
+                "nombres_encuestado": encuestado.get("nombres_encuestado", ""),
+                "tipo_documento": encuestado.get("tipo_documento", "")
+            },
+            "vivienda": vivienda,
+            "nucleos_familiares": nucleos,
+            "predios": predios
+        }
+
+        return jsonify(response), 200
+    except Exception as e:
+        return jsonify({"error": "Error interno", "detalle": str(e)}), 500
+
+# Ruta para servir la página de encuesta
+@encuestador_bp.route("/encuesta")
+def encuesta():
+    return render_template('Encuesta.html')
+
+@encuestador_bp.route("/api/encuestados", methods=["GET"])
+def listar_encuestados():
+    try:
+        db = get_db()
+        encuestados = db.encuestados.find()
+        resultado = []
+
+        for e in encuestados:
+            resultado.append({
+                "id": str(e["_id"]),
+                "nombres_encuestado": e.get("nombres_encuestado", ""),
+                "tipo_documento": e.get("tipo_documento", "")
+            })
+
+        return jsonify(resultado), 200
+    except Exception as e:
+        return jsonify({"error": "Error interno", "detalle": str(e)}), 500
