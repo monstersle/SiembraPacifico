@@ -13,6 +13,7 @@ from Modelo.predioModel import PredioModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
 from Modelo.actividadModel import ActividadModel
 from Modelo.ViviendaModel import viviendaModel
+from Modelo.economia_familiarModel import EconomiaFamiliarModel
 
 # Definir el blueprint
 encuesta_bp = Blueprint('encuesta_bp', __name__)
@@ -25,6 +26,7 @@ predio_model = PredioModel()
 nucleo_familiar = NucleoFamiliarModel()
 actividad_productiva = ActividadModel()
 vivienda_model = viviendaModel()
+economia_familiar_model = EconomiaFamiliarModel()	
 
 
 # Endpoint para recibir los datos de las encuestas de KoboToolbox
@@ -48,6 +50,7 @@ def recibir_datos():
         datos_filtrados_nucleo_predios, datos_filtrados_actividades_productivas = predio_model.mapeo_nucleo_predios(datos)
         datos_filtrados_vivienda = vivienda_model.mapeo_vivienda(datos)
         datos_filtrados_actividades_cabecera = actividad_productiva.mapeo_actividad_cabecera(datos)
+        datos_filtrados_economia_familiar = economia_familiar_model.mapeo_economia_familiar(datos)
         
         
         print("URL delantera:", datos_foto["foto_delantera"])
@@ -74,7 +77,8 @@ def recibir_datos():
             "nucleo_predios": datos_filtrados_nucleo_predios,
             "actividades_productivas": datos_filtrados_actividades_productivas,
             "vivienda": datos_filtrados_vivienda,
-            "actividades_cabecera": datos_filtrados_actividades_cabecera
+            "actividades_cabecera": datos_filtrados_actividades_cabecera,
+            "economia_familiar": datos_filtrados_economia_familiar,
             
         }
         # Guardar datos en MongoDB
