@@ -24,6 +24,10 @@ class EconomiaFamiliarModel(BaseModel):
     def mapeo_economia_familiar(self, data: dict):
 
           datos_filtrados_economia_familiar = {
+              
+              
+          # Mapeo de los campos del capitulo 4   
+           
           "gastos_actividades": data.get(f"{self.gpc4}/group_gastos_familiares/gastos_actividades"),
           "gastos_ahorro": data.get(f"{self.gpc4}/group_gastos_familiares/gastos_ahorro"),
           "gastos_huertas": data.get(f"{self.gpc4}/group_gastos_familiares/gastos_huertas"),

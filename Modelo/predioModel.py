@@ -27,7 +27,7 @@ class PredioModel(BaseModel):
                 "altitud": float(ubicacion_raw[2]) if len(ubicacion_raw) > 2 else None,
                 "precision": float(ubicacion_raw[3]) if len(ubicacion_raw) > 3 else None,
                 
-                # En esta parte se tienen los campos del capitulo 6
+                # Mapeo de los campos del capitulo 6
                 "cultivos_ilicitos": data.get(f"{self.gpc6}/cultivos_ilicitos"),
                 "relacion_cultivos_ilicitos": data.get(f"{self.gpc6}/relacion_cultivos_ilicitos"),
                 "cual_cultivo_ilicito": data.get(f"{self.gpc6}/cual_cultivo_ilicito"),
