@@ -7,6 +7,7 @@ from Modelo.predioModel import PredioModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
 from Modelo.foto_documentoModel import FotoDocumentoModel
 from Modelo.actividadModel import ActividadModel
+from Modelo.actividad_generalModel import ActividadGeneralModel
 from Modelo.ViviendaModel import viviendaModel
 from dotenv import load_dotenv
 
@@ -22,6 +23,7 @@ class EncuestaService:
         self.foto_documento_model = FotoDocumentoModel()
         self.imagen_service = ImagenService()
         self.actividad_model = ActividadModel()
+        self.actividad_general_model = ActividadGeneralModel()
         self.vivienda_model = viviendaModel()
         
         # Obtenemos la conexión a la base de datos
@@ -52,7 +54,7 @@ class EncuestaService:
                     encuestado_data = datos_encuesta["encuestado"]
                     numero_documento = encuestado_data.get("numero_documento")
                     
-                     # Verificar si el encuestado ya existe
+                    # Verificar si el encuestado ya existe
                     encuestado_existente = self.encuestado_model.buscar_por_numero_documento(numero_documento)
                     
                     if encuestado_existente:
@@ -74,28 +76,28 @@ class EncuestaService:
                     #self.encuestado_model.insertar(encuestado_data, session)
                     #id_encuestado = numero_documento#res_encuestado.inserted_id
                     
+                    # Se inhabilito el llamado al servicios, es para hacer  pruebas locales
                     # Procesar imágenes del documento del encuestado si existe
-                    foto_doc_id = datos_encuesta.get("foto_doc_id")
-                    if foto_doc_id:
-                        # Si ya tenemos un ID, es porque las imágenes fueron procesadas previamente
-                        print(f"Referencias de fotos asociadas al encuestado: {foto_doc_id}")
+                    #foto_doc_id = datos_encuesta.get("foto_doc_id")
+                    #if foto_doc_id:
+                    #    # Si ya tenemos un ID, es porque las imágenes fueron procesadas previamente
+                    #    print(f"Referencias de fotos asociadas al encuestado: {foto_doc_id}")
 
                     # procesar predio
                     predio_data = datos_encuesta["predio"] #nombre_predio
                     predio_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
                     self.predio_model.insertar(predio_data, session)
                     
-                
+
                     vivienda_data = datos_encuesta["vivienda"] #nombre_predio
                     vivienda_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
                     self.vivienda_model.insertar(vivienda_data, session)
                     
-                    #procesar cabeceras de actividades
-                    actividadCabecera_data = datos_encuesta["actividades_cabecera"] #nombre actividades
-                    actividadCabecera_data["id_predio"] = id_encuestado #hace la relacion con el predio
-                    self.actividad_model.insertar(actividadCabecera_data, session)
-                    
-                    
+                    #procesar parte general de actividades
+                    actividadGeneral_data = datos_encuesta["actividades_general"] #nombre actividades_general
+                    actividadGeneral_data["id_predio"] = id_encuestado #hace la relacion con el predio
+                    self.actividad_general_model.insertar(actividadGeneral_data, session)
+
                     # 4. Procesar núcleo familiares
                     for miembro in datos_encuesta.get("nucleo_familiar", []):
                         miembro["id_encuestado"] = id_encuestado #hace la relacion con el encuestado

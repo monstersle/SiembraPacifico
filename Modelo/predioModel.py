@@ -36,18 +36,24 @@ class PredioModel(BaseModel):
         nucleo_predios = []
         if f"{self.gpc2}/group_informacion_predio" in data and isinstance(data[f"{self.gpc2}/group_informacion_predio"], list):
             for predio_raw in data[f"{self.gpc2}/group_informacion_predio"]:
-                tenencia, otra_tenencia = util.obtener_campo_otro(predio_raw, f"{self.gpc2}/group_informacion_predio/tenencia_predio", f"{self.gpc2}/group_informacion_predio/otra_relacion_tenencia")
-                documento_predio, otro_documento_predio  = util.obtener_campo_otro(predio_raw, f"{self.gpc2}/group_informacion_predio/documento_predio", f"{self.gpc2}/group_informacion_predio/otro_documento_predio")
-                vive_predio, frecuencia_predio, dias_frecuencia = util.obtener_frec_predio(predio_raw,  f"{self.gpc2}/group_informacion_predio/vive_predio", f"{self.gpc2}/group_informacion_predio/frecuencia_predio",  f"{self.gpc2}/group_informacion_predio/dias_frecuencia")
-                afectado_por, detalle_afectado_por = util.agregar_a_lista_con_otro(predio_raw, f"{self.gpc2}/group_informacion_predio/predio_afectado_por", f"{self.gpc2}/group_informacion_predio/otra_afectacion")
-                bosques_predio, _, _ = util.agregar_a_lista_resp_multiple_b(predio_raw, f"{self.gpc2}/group_informacion_predio/bosques_predio")
-                uso_predio, porcentaje_conservacion, porcentaje_productivo = util.agregar_a_lista_resp_multiple_b(predio_raw, f"{self.gpc2}/group_informacion_predio/uso_predio",
-                                                                                                                f"{self.gpc2}/group_informacion_predio/group_porcentaje_uso/porcentaje_conservacion",
-                                                                                                                f"{self.gpc2}/group_informacion_predio/group_porcentaje_uso/porcentaje_productivo")
-                recursos_bosques = util.agregar_a_lista_mul(predio_raw, f"{self.gpc2}/group_informacion_predio/recursos_bosques")
-                madera_predio, especies_madera = util.agregar_a_lista(predio_raw, f"{self.gpc2}/group_informacion_predio/madera_predio", f"{self.gpc2}/group_informacion_predio/indique_especies_madera")
-                fauna_predio, especies_fauna = util.agregar_a_lista(predio_raw, f"{self.gpc2}/group_informacion_predio/fauna_predio", f"{self.gpc2}/group_informacion_predio/indique_especies_fauna")
-                agua_predio, calidad_agua, _ = util.agregar_a_lista_resp_multiple_b(predio_raw, f"{self.gpc2}/group_informacion_predio/agua_predio", f"{self.gpc2}/group_informacion_predio/calidad_agua")
+                tenencia, otra_tenencia = util.obtener_campo_otro                                                (predio_raw,   f"{self.gpc2}/group_informacion_predio/tenencia_predio", f"{self.gpc2}/group_informacion_predio/otra_relacion_tenencia")
+                documento_predio, otro_documento_predio  = util.obtener_campo_otro                               (predio_raw,   f"{self.gpc2}/group_informacion_predio/documento_predio", f"{self.gpc2}/group_informacion_predio/otro_documento_predio")
+                vive_predio, frecuencia_predio, dias_frecuencia = util.obtener_frec_predio                       (predio_raw,   f"{self.gpc2}/group_informacion_predio/vive_predio", f"{self.gpc2}/group_informacion_predio/frecuencia_predio",  f"{self.gpc2}/group_informacion_predio/dias_frecuencia")
+                afectado_por = util.agregar_a_lista_con_otro                                                     (predio_raw,   f"{self.gpc2}/group_informacion_predio/predio_afectado_por", 
+                                                                                                                                f"{self.gpc2}/group_informacion_predio/otra_afectacion")
+                bosques_predio, _, _ = util.agregar_a_lista_resp_multiple_b                                      (predio_raw,   f"{self.gpc2}/group_informacion_predio/bosques_predio")
+                uso_predio, porcentaje_conservacion, porcentaje_productivo = util.agregar_a_lista_resp_multiple_b(predio_raw,   f"{self.gpc2}/group_informacion_predio/uso_predio",
+                                                                                                                                f"{self.gpc2}/group_informacion_predio/group_porcentaje_uso/porcentaje_conservacion",
+                                                                                                                                f"{self.gpc2}/group_informacion_predio/group_porcentaje_uso/porcentaje_productivo")
+                recursos_bosques = util.agregar_a_lista_mul                                                      (predio_raw,   f"{self.gpc2}/group_informacion_predio/recursos_bosques")
+                madera_predio, especies_madera = util.agregar_a_lista                                            (predio_raw,   f"{self.gpc2}/group_informacion_predio/madera_predio", f"{self.gpc2}/group_informacion_predio/indique_especies_madera")
+                fauna_predio, especies_fauna = util.agg_a_lista_anida_otro                                       (predio_raw,   f"{self.gpc2}/group_informacion_predio/fauna_predio", 
+                                                                                                                                f"{self.gpc2}/group_informacion_predio/indique_especies_fauna", 
+                                                                                                                                f"{self.gpc2}/group_informacion_predio/otra_especie_fauna")
+                agua_predio, calidad_agua, _ = util.agregar_a_lista_resp_multiple_b                              (predio_raw,   f"{self.gpc2}/group_informacion_predio/agua_predio", 
+                                                                                                                                f"{self.gpc2}/group_informacion_predio/calidad_agua")
+                infraestructura_productiva = util.agregar_a_lista_con_otro                                       (predio_raw,   f"{self.gpc2}/group_informacion_predio/infraestructura_productiva", 
+                                                                                                                                f"{self.gpc2}/group_informacion_predio/otra_infraestructura")
 
                 
                 actividades_productivas = []  # Crear lista de actividades para cada predio
@@ -68,8 +74,7 @@ class PredioModel(BaseModel):
                     **({"porcentaje_conservacion": porcentaje_conservacion} if porcentaje_conservacion else{}),
                     **({"porcentaje_productivo": porcentaje_productivo} if porcentaje_productivo else{}),
                     "relieve_predio": predio_raw.get(f"{self.gpc2}/group_informacion_predio/relieve_predio"),
-                    "predio_afectado_por": afectado_por,
-                    **({"detalle_afectado_por": detalle_afectado_por} if detalle_afectado_por else {}),
+                    **({"predio_afectado_por": afectado_por} if afectado_por else {}),
                     "bosques_predio": bosques_predio,
                     "recursos_bosques": recursos_bosques,
                     "madera_predio": madera_predio,
@@ -79,6 +84,7 @@ class PredioModel(BaseModel):
                     "agua_predio": agua_predio,
                     **({"calidad_agua": calidad_agua} if calidad_agua else {}),
                     "num_actividades": predio_raw.get(f"{self.gpc2}/group_informacion_predio/group_area_productiva/num_actividades"),
+                    **({"infraestructura_productiva": infraestructura_productiva} if infraestructura_productiva else {}),
                     "actividades": []  # Campo para almacenar las actividades asociadas a este predio
                 }
                 actividades = actividad_model.mapeo_actividad(

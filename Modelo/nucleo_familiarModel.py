@@ -30,7 +30,7 @@ class NucleoFamiliarModel(BaseModel):
                 recibe_ingreso, cual_ingreso = util.obtener_condicional(integrante, f"{self.gpcgi}/recibe_ingreso", f"{self.gpcgi}/cual_ingreso")  
                 tipo_integrante, otro_tipo_integrante = util.obtener_campo_otro(integrante, f"{self.gpcgi}/tipo_integrante", f"{self.gpcgi}/otro_tipo_integrante")
                 grupo_etnico, otro_grupo_etnico = util.obtener_campo_otro(integrante, f"{self.gpcgi}/grupo_etnico", f"{self.gpcgi}/otro_grupo_etnico")
-                ocupacion_actual, detalle_ocupacion = Util.obtener_ocupacion(integrante, f"{self.gpcgi}/ocupacion_actual", self.empleos)
+                ocupacion_actual, detalle_ocupacion = util.obtener_ocupacion(integrante, f"{self.gpcgi}/ocupacion_actual", self.empleos)
                 tiene_discapacidad, tipo_discapacidad = util.agregar_a_lista(integrante, f"{self.gpcgi}/tiene_discapacidad", f"{self.gpcgi}/tipo_discapapacidad")
                 
                 nucleo_familiar.append({
