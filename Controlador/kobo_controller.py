@@ -53,9 +53,6 @@ def recibir_datos():
         datos_filtrados_vivienda = vivienda_model.mapeo_vivienda(datos)
         datos_filtrados_economia_familiar = economia_familiar_model.mapeo_economia_familiar(datos)
         datos_filtrados_actividades_general = actividad_general.mapeo_actividad_general(datos)
-        datos_filtrados_actividades_cabecera = actividad_productiva.mapeo_actividad_cabecera(datos)
-        
-        
         
         #print("URL delantera:", datos_foto["foto_delantera"])
         #print("URL trasera:", datos_foto["foto_trasera"])
