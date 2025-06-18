@@ -22,7 +22,7 @@ encuesta_service = EncuestaService()
 imagen_service = ImagenService()
 encuestado_model = EncuestadoModel()
 encuestador_model = EncuestadorModel()
-foto_documento_model = FotoDocumentoModel()
+#foto_documento_model = FotoDocumentoModel()
 predio_model = PredioModel()
 nucleo_familiar = NucleoFamiliarModel()
 actividad_productiva = ActividadModel()
@@ -57,7 +57,7 @@ def recibir_datos():
         #print("URL delantera:", datos_foto["foto_delantera"])
         #print("URL trasera:", datos_foto["foto_trasera"])
         # Procesar imágenes a través del servicio
-        foto_doc_id = None
+        """foto_doc_id = None
         if datos_foto["foto_delantera"] or datos_foto["foto_trasera"]: 
             id_encuestado = datos_filtrados_encuestado.get("numero_documento")   
             print("####====ID encuestado es :", id_encuestado)        
@@ -67,14 +67,14 @@ def recibir_datos():
                 foto_trasera_url=datos_foto["foto_trasera"],
             )
         else:
-            print("No se encontraron imágenes para procesar.")
+            print("No se encontraron imágenes para procesar.")"""
 
         datos_encuesta = {
             "encuestador": cedula_encuestador,
             "encuestado": datos_filtrados_encuestado, 
             "predio": datos_filtrados_predio,
             "nucleo_familiar": datos_filtrados_nucleo_familiar,
-            "foto_doc_id": foto_doc_id,
+            #"foto_doc_id": foto_doc_id,
             "nucleo_predios": datos_filtrados_nucleo_predios,
             "actividades_productivas": datos_filtrados_actividades_productivas,
             "vivienda": datos_filtrados_vivienda,
