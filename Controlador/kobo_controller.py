@@ -46,7 +46,7 @@ def recibir_datos():
         
         cedula_encuestador = encuestador_model.mapeo_encuestador(datos)
         datos_filtrados_encuestado = encuestado_model.mapeo_encuestado(datos)
-        datos_foto = foto_documento_model.mapeo_foto_documento(datos)
+        #datos_foto = foto_documento_model.mapeo_foto_documento(datos)
         datos_filtrados_predio = predio_model.mapeo_predio(datos)
         datos_filtrados_nucleo_familiar = nucleo_familiar.mapeo_nucleo_familiar(datos)
         datos_filtrados_nucleo_predios, datos_filtrados_actividades_productivas = predio_model.mapeo_nucleo_predios(datos)
