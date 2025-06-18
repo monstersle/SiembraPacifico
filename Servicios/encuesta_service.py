@@ -9,6 +9,7 @@ from Modelo.foto_documentoModel import FotoDocumentoModel
 from Modelo.actividadModel import ActividadModel
 from Modelo.actividad_generalModel import ActividadGeneralModel
 from Modelo.ViviendaModel import viviendaModel
+from Modelo.economia_familiarModel import EconomiaFamiliarModel
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -25,6 +26,8 @@ class EncuestaService:
         self.actividad_model = ActividadModel()
         self.actividad_general_model = ActividadGeneralModel()
         self.vivienda_model = viviendaModel()
+        self.Economia_familiar_Model = EconomiaFamiliarModel()
+
         
         # Obtenemos la conexión a la base de datos
         self.db = get_db()
@@ -88,8 +91,8 @@ class EncuestaService:
                     predio_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
                     self.predio_model.insertar(predio_data, session)
                     
-
-                    vivienda_data = datos_encuesta["vivienda"] #nombre_predio
+                    # procesar vivienda
+                    vivienda_data = datos_encuesta["vivienda"] #nombre_vivienda
                     vivienda_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
                     self.vivienda_model.insertar(vivienda_data, session)
                     
@@ -115,6 +118,12 @@ class EncuestaService:
                         for actividad in actividades:
                             actividad["id_predio"] = id_predio  # Relacionar con el predio correcto
                             self.actividad_model.insertar(actividad, session)
+
+                    # procesar economia familiar
+                    economia_familiar_data = datos_encuesta["economia_familiar"] #nombre_economía familiar
+                    economia_familiar_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
+                    economia_familiar_data["id_predio"] = id_predio #hace la relacion con el predio
+                    self.Economia_familiar_Model.insertar(economia_familiar_data, session)
 
                     # 7. Actualizar contador del encuestador
                     self.encuestador_model.incrementar_conteo(cedula_encuestador, session)

@@ -12,6 +12,11 @@ class BaseModel:
         self.gpc1 = 'group_capitulo1'
         self.gpc2 = 'group_capitulo2'
         self.gpc3 = 'group_capitulo3'
+        self.gpc4 = 'group_capitulo4'
+        self.gpc5 = 'group_capitulo5'
+        self.gpc6 = 'group_capitulo6'
+        self.gpc7 = 'group_capitulo7'
+        self.gpc8 = 'group_capitulo8'
         self.gpcgi= f"{self.gpc1}/group_integrante"
         self.gpcga= f"{self.gpc2}/group_informacion_predio"
         self._ensure_indexes()
