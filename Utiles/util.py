@@ -182,8 +182,8 @@ class Util:
         campo_oi_na_np_nf: Optional[str] = None,
         campo_otro: Optional[str] = None 
     ) -> Tuple[Optional[Union[str, List[str]]], Optional[str]]:
-        """Esta función inicialmente esta creada para el caso de
-        que hay multiples respuestas con opcion otro.
+        """Esta función inicialmente esta creada para el caso en el que se espera
+        que haya multiples respuestas con opcion otro.
         Este es el caso de la pregunta actividad_predio,
         donde se espera de unos ya preestablecidos y un campo adicional que puede ser:
         oi_a_f, oi_p, oi_na_np_nf, otra... solo sera uno de esos, no varios a la vez.
@@ -224,10 +224,10 @@ class Util:
         detalle_campo_otro: Optional[str] = None
         )->Tuple[str, Optional[Union[List[str], str]], Optional[str]]:
         
-        no = "no"
-        si = "si"
-        
-        """
+        """Esta es con condicion,
+        ejemplo: campo_condicion = "si" o "no",
+
+
         Abre una lista dependiendo de la condición, separa por caracter e inserta 
         el campo y el campo_otro si este existe, manejando "otro/otra" con anidación.
         usado en el caso de fauna predio.

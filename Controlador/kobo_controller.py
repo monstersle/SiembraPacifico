@@ -2,13 +2,13 @@
 
 import os
 import traceback
-from Servicios.imagen_service import ImagenService
+#from Servicios.imagen_service import ImagenService
 from Servicios.encuesta_service import EncuestaService
 from flask import Blueprint, request, jsonify
 import json
 from Modelo.encuestadoModel import EncuestadoModel
 from Modelo.encuestadorModel import EncuestadorModel
-from Modelo.foto_documentoModel import FotoDocumentoModel
+#from Modelo.foto_documentoModel import FotoDocumentoModel
 from Modelo.predioModel import PredioModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
 from Modelo.actividadModel import ActividadModel
@@ -19,10 +19,10 @@ from Modelo.economia_familiarModel import EconomiaFamiliarModel
 # Definir el blueprint
 encuesta_bp = Blueprint('encuesta_bp', __name__)
 encuesta_service = EncuestaService()
-imagen_service = ImagenService()
+#imagen_service = ImagenService()
 encuestado_model = EncuestadoModel()
 encuestador_model = EncuestadorModel()
-foto_documento_model = FotoDocumentoModel()
+#foto_documento_model = FotoDocumentoModel()
 predio_model = PredioModel()
 nucleo_familiar = NucleoFamiliarModel()
 actividad_productiva = ActividadModel()
@@ -46,21 +46,18 @@ def recibir_datos():
         
         cedula_encuestador = encuestador_model.mapeo_encuestador(datos)
         datos_filtrados_encuestado = encuestado_model.mapeo_encuestado(datos)
-        datos_foto = foto_documento_model.mapeo_foto_documento(datos)
+        #datos_foto = foto_documento_model.mapeo_foto_documento(datos)
         datos_filtrados_predio = predio_model.mapeo_predio(datos)
         datos_filtrados_nucleo_familiar = nucleo_familiar.mapeo_nucleo_familiar(datos)
         datos_filtrados_nucleo_predios, datos_filtrados_actividades_productivas = predio_model.mapeo_nucleo_predios(datos)
         datos_filtrados_vivienda = vivienda_model.mapeo_vivienda(datos)
         datos_filtrados_economia_familiar = economia_familiar_model.mapeo_economia_familiar(datos)
-        datos_filtrados_actividades_general = actividad_general.mapeo_actividad_general(datos)
-        datos_filtrados_actividades_cabecera = actividad_productiva.mapeo_actividad_cabecera(datos)
-        
-        
+        datos_filtrados_actividades_general = actividad_general.mapeo_actividad_general(datos)        
         
         #print("URL delantera:", datos_foto["foto_delantera"])
         #print("URL trasera:", datos_foto["foto_trasera"])
         # Procesar imágenes a través del servicio
-        foto_doc_id = None
+        """foto_doc_id = None
         if datos_foto["foto_delantera"] or datos_foto["foto_trasera"]: 
             id_encuestado = datos_filtrados_encuestado.get("numero_documento")   
             print("####====ID encuestado es :", id_encuestado)        
@@ -70,14 +67,14 @@ def recibir_datos():
                 foto_trasera_url=datos_foto["foto_trasera"],
             )
         else:
-            print("No se encontraron imágenes para procesar.")
+            print("No se encontraron imágenes para procesar.")"""
 
         datos_encuesta = {
             "encuestador": cedula_encuestador,
             "encuestado": datos_filtrados_encuestado, 
             "predio": datos_filtrados_predio,
             "nucleo_familiar": datos_filtrados_nucleo_familiar,
-            "foto_doc_id": foto_doc_id,
+            #"foto_doc_id": foto_doc_id,
             "nucleo_predios": datos_filtrados_nucleo_predios,
             "actividades_productivas": datos_filtrados_actividades_productivas,
             "vivienda": datos_filtrados_vivienda,
