@@ -13,6 +13,7 @@ from Modelo.predioModel import PredioModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
 from Modelo.actividadModel import ActividadModel
 from Modelo.actividad_generalModel import ActividadGeneralModel
+from Modelo.predio_generalModel import PredioGeneralModel
 from Modelo.ViviendaModel import viviendaModel
 from Modelo.economia_familiarModel import EconomiaFamiliarModel
 
@@ -27,6 +28,8 @@ predio_model = PredioModel()
 nucleo_familiar = NucleoFamiliarModel()
 actividad_productiva = ActividadModel()
 actividad_general = ActividadGeneralModel()
+predio_general = PredioGeneralModel()
+
 vivienda_model = viviendaModel()
 economia_familiar_model = EconomiaFamiliarModel()	
 
@@ -47,12 +50,13 @@ def recibir_datos():
         cedula_encuestador = encuestador_model.mapeo_encuestador(datos)
         datos_filtrados_encuestado = encuestado_model.mapeo_encuestado(datos)
         #datos_foto = foto_documento_model.mapeo_foto_documento(datos)
-        datos_filtrados_predio = predio_model.mapeo_predio(datos)
+        #datos_filtrados_predio = predio_model.mapeo_predio(datos)
+        datos_filtrados_predios_general = predio_general.mapeo_predio_general(datos)
         datos_filtrados_nucleo_familiar = nucleo_familiar.mapeo_nucleo_familiar(datos)
         datos_filtrados_nucleo_predios, datos_filtrados_actividades_productivas = predio_model.mapeo_nucleo_predios(datos)
         datos_filtrados_vivienda = vivienda_model.mapeo_vivienda(datos)
         datos_filtrados_economia_familiar = economia_familiar_model.mapeo_economia_familiar(datos)
-        datos_filtrados_actividades_general = actividad_general.mapeo_actividad_general(datos)        
+        datos_filtrados_actividades_general = actividad_general.mapeo_actividad_general(datos)   
         
         #print("URL delantera:", datos_foto["foto_delantera"])
         #print("URL trasera:", datos_foto["foto_trasera"])
@@ -72,19 +76,18 @@ def recibir_datos():
         datos_encuesta = {
             "encuestador": cedula_encuestador,
             "encuestado": datos_filtrados_encuestado, 
-            "predio": datos_filtrados_predio,
+            "predios_general": datos_filtrados_predios_general,
             "nucleo_familiar": datos_filtrados_nucleo_familiar,
             #"foto_doc_id": foto_doc_id,
             "nucleo_predios": datos_filtrados_nucleo_predios,
-            "actividades_productivas": datos_filtrados_actividades_productivas,
             "vivienda": datos_filtrados_vivienda,
             "actividades_general": datos_filtrados_actividades_general,
+            "actividades": datos_filtrados_actividades_productivas,
             "economia_familiar": datos_filtrados_economia_familiar
             
         }
         # Guardar datos en MongoDB
         resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)
-        
         
         if "error" in resultado:
             if resultado.get("tipo") == "validacion":

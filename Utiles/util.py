@@ -159,19 +159,40 @@ class Util:
 
     @staticmethod
     def agregar_a_lista_con_otro(datos, campo_inicial, campo_otro):
-        """abre una lista no compara condición, separa por caracter e inserta 
-        el campo y el campo_otro si este existe """
+        """
+        Abre una lista, no compara condición, separa por caracter e inserta 
+        el campo y el campo_otro si este existe.
+        Elimina cualquier término de Util.TERMINOS_OTRO antes de agregar campo_otro.
+        """
         
-        campo_inicial = datos.get(campo_inicial)
-        valor_otro  = datos.get(campo_otro)
+        campo_inicial_valor = datos.get(campo_inicial)
+        valor_otro_valor = datos.get(campo_otro)
         
-        lista = re.split(r'[ ,]+', campo_inicial.strip())
+        # Si campo_inicial no tiene valor, no hay nada que procesar inicialmente.
+        if not campo_inicial_valor:
+            return None
+
+        # Divide la cadena inicial en una lista de palabras
+        # Usamos strip() para limpiar espacios extra antes y después.
+        lista = [item.strip() for item in re.split(r'[ ,]+', campo_inicial_valor.strip()) if item.strip()]
         
-        if "otro" in lista:
-            lista.remove("otro")
-            lista += re.split(r'[ ,]+', valor_otro.strip())
-            
-        return lista if lista else None
+        # Crear una nueva lista para los elementos que no son términos de "otro"
+        nueva_lista = []
+        encontrado_termino_otro = False
+
+        for item in lista:
+            if item in Util.TERMINOS_OTRO:
+                encontrado_termino_otro = True
+            else:
+                nueva_lista.append(item)
+        
+        # Si se encontró algún término de "otro" y valor_otro existe, añadirlo
+        if encontrado_termino_otro and valor_otro_valor:
+            # Añade los elementos de valor_otro a la nueva_lista
+            nuevos_elementos = [item.strip() for item in re.split(r'[ ,]+', valor_otro_valor.strip()) if item.strip()]
+            nueva_lista.extend(nuevos_elementos)
+                
+        return nueva_lista if nueva_lista else None
         
     @staticmethod
     def agregar_si_es_otr(

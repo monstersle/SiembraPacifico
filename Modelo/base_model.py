@@ -62,9 +62,9 @@ class BaseModel:
     def _initialize_counter(self):
         if not self.db["counters"].find_one({"_id": self.collection_name}):
             initial_seq = {
-                "encuestadores": 20250000,
-                "predios": 100000,
-                "encuestados": 300000
+                #"encuestadores": 20250000,
+                #"predios": 100000,
+                #"encuestados": 300000
             }.get(self.collection_name, 1)  # Por defecto, inicia en 1
 
             self.db["counters"].insert_one({
