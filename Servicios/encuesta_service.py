@@ -4,12 +4,13 @@ from config.database import get_db
 from Modelo.encuestadorModel import EncuestadorModel
 from Modelo.encuestadoModel import EncuestadoModel
 from Modelo.predioModel import PredioModel
-from Modelo.nucleo_familiarModel import NucleoFamiliarModel
+from Modelo.integrantesModel import IntegrantesModel
 from Modelo.foto_documentoModel import FotoDocumentoModel
 from Modelo.actividadModel import ActividadModel
 from Modelo.actividad_generalModel import ActividadGeneralModel
 from Modelo.ViviendaModel import viviendaModel
 from Modelo.economia_familiarModel import EconomiaFamiliarModel
+from Modelo.nucleo_familiarModel import NucleoFamiliarModel
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -20,13 +21,14 @@ class EncuestaService:
         self.encuestador_model = EncuestadorModel()
         self.encuestado_model = EncuestadoModel()
         self.predio_model = PredioModel()
-        self.nf_model = NucleoFamiliarModel()
+        self.nf_model = IntegrantesModel()
         self.foto_documento_model = FotoDocumentoModel()
         self.imagen_service = ImagenService()
         self.actividad_model = ActividadModel()
         self.actividad_general_model = ActividadGeneralModel()
         self.vivienda_model = viviendaModel()
         self.Economia_familiar_Model = EconomiaFamiliarModel()
+        self.NucleoFamiliar_model = NucleoFamiliarModel()
 
         
         # Obtenemos la conexión a la base de datos
@@ -102,7 +104,7 @@ class EncuestaService:
                     self.actividad_general_model.insertar(actividadGeneral_data, session)
 
                     # 4. Procesar núcleo familiares
-                    for miembro in datos_encuesta.get("nucleo_familiar", []):
+                    for miembro in datos_encuesta.get("integrantes", []):
                         miembro["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
                         self.nf_model.insertar(miembro, session) # inserta cada miembro del nucleo familiar
                     
@@ -124,6 +126,12 @@ class EncuestaService:
                     economia_familiar_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
                     economia_familiar_data["id_predio"] = id_predio #hace la relacion con el predio
                     self.Economia_familiar_Model.insertar(economia_familiar_data, session)
+                    
+                    # procesar integrantes
+                    nucleo_familiar_data = datos_encuesta["nucleo_familiar"] #nombre_integrantes
+                    nucleo_familiar_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
+                    nucleo_familiar_data["id_predio"] = id_predio #hace la relacion con el predio
+                    self.NucleoFamiliar_model.insertar(nucleo_familiar_data, session)
 
                     # 7. Actualizar contador del encuestador
                     self.encuestador_model.incrementar_conteo(cedula_encuestador, session)

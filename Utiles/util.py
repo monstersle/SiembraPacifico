@@ -169,6 +169,11 @@ class Util:
         
         if "otro" in lista:
             lista.remove("otro")
+        # if any(opcion in lista for opcion in ["otro", "otra", "otros", "otras"]):
+        #      #for opcion in ["otro", "otra", "otros", "otras"]:
+        #        if opcion in lista:
+        #           lista.remove(opcion)
+        #      lista += re.split(r'[ ,]+', valor_otro.strip()) if valor_otro else []
             lista += re.split(r'[ ,]+', valor_otro.strip())
             
         return lista if lista else None
