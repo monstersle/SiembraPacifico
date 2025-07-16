@@ -8,6 +8,7 @@ from Modelo.integrantesModel import IntegrantesModel
 from Modelo.foto_documentoModel import FotoDocumentoModel
 from Modelo.actividadModel import ActividadModel
 from Modelo.actividad_generalModel import ActividadGeneralModel
+from Modelo.predio_generalModel import PredioGeneralModel
 from Modelo.ViviendaModel import viviendaModel
 from Modelo.economia_familiarModel import EconomiaFamiliarModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
@@ -21,7 +22,12 @@ class EncuestaService:
         self.encuestador_model = EncuestadorModel()
         self.encuestado_model = EncuestadoModel()
         self.predio_model = PredioModel()
-        self.nf_model = IntegrantesModel()
+        
+        
+        
+        
+        
+        self.nf_model = NucleoFamiliarModel()
         self.foto_documento_model = FotoDocumentoModel()
         self.imagen_service = ImagenService()
         self.actividad_model = ActividadModel()
@@ -82,50 +88,66 @@ class EncuestaService:
                     #id_encuestado = numero_documento#res_encuestado.inserted_id
                     
                     # Se inhabilito el llamado al servicios, es para hacer  pruebas locales
-                    # Procesar imágenes del documento del encuestado si existe
+                    #4. Procesar imágenes del documento del encuestado si existe
                     #foto_doc_id = datos_encuesta.get("foto_doc_id")
                     #if foto_doc_id:
                     #    # Si ya tenemos un ID, es porque las imágenes fueron procesadas previamente
                     #    print(f"Referencias de fotos asociadas al encuestado: {foto_doc_id}")
 
                     # procesar predio
-                    predio_data = datos_encuesta["predio"] #nombre_predio
+                    """predio_data = datos_encuesta["predio"] #nombre_predio
                     predio_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
-                    self.predio_model.insertar(predio_data, session)
+                    self.predio_model.insertar(predio_data, session)"""
                     
-                    # procesar vivienda
+                    #5. procesar vivienda
                     vivienda_data = datos_encuesta["vivienda"] #nombre_vivienda
                     vivienda_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
                     self.vivienda_model.insertar(vivienda_data, session)
                     
-                    #procesar parte general de actividades
+                    #6.procesar parte general de predios
+                    predio_general_data = datos_encuesta["predios_general"] #nombre predio_general
+                    predio_general_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
+                    resp_pred_gen = self.predio_general_model.insertar(predio_general_data, session)
+                    id_predio_general = resp_pred_gen.inserted_id  # Obtener el ID del predio general insertado
+                    
+                    #7.procesar parte general de actividades
                     actividadGeneral_data = datos_encuesta["actividades_general"] #nombre actividades_general
                     actividadGeneral_data["id_predio"] = id_encuestado #hace la relacion con el predio
                     self.actividad_general_model.insertar(actividadGeneral_data, session)
+                    
+                    
+                    
+                    
 
                     # 4. Procesar núcleo familiares
-                    for miembro in datos_encuesta.get("integrantes", []):
+                    for miembro in datos_encuesta.get("nucleo_familiar", []):
                         miembro["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
                         self.nf_model.insertar(miembro, session) # inserta cada miembro del nucleo familiar
                     
-                    # 5. Procesar nucleo predios
+                    # 9. Procesar nucleo predios
                     for predio in datos_encuesta.get("nucleo_predios", []):
                         predio_data = {k: v for k, v in predio.items() if k != "actividades"}  # Datos del predio sin las actividades
                         predio_data["id_encuestado"] = id_encuestado
+                        predio_data["id_predio_general"] = id_predio_general  # Relacionar con el predio general
                         res_predio = self.predio_model.insertar(predio_data, session)
-                        id_predio = res_predio.inserted_id
+                        id_predio = res_predio.inserted_id #llamar el ID del predio insertado
                         
-                        # 6. Procesar actividades productivas de este predio específico
-                        actividades = predio.get("actividades", [])
+                        # 10. Procesar actividades productivas de este predio específico
+                        actividades = predio.get("actividades", []) #pendiente de revisar 
                         for actividad in actividades:
-                            actividad["id_predio"] = id_predio  # Relacionar con el predio correcto
+                            actividad["id_actividad_general"] = id_actividad_general  # Relacion con la actividad general
+                            actividad["id_predio"] = id_predio  # Relacion con el predio correcto
                             self.actividad_model.insertar(actividad, session)
 
-                    # procesar economia familiar
+                    # 11.procesar economia familiar
                     economia_familiar_data = datos_encuesta["economia_familiar"] #nombre_economía familiar
                     economia_familiar_data["id_encuestado"] = id_encuestado #hace la relacion con el encuestado
-                    economia_familiar_data["id_predio"] = id_predio #hace la relacion con el predio
+                    #economia_familiar_data["id_predio"] = id_predio #hace la relacion con el predio
                     self.Economia_familiar_Model.insertar(economia_familiar_data, session)
+                    
+                    
+                    
+                    
                     
                     # procesar integrantes
                     nucleo_familiar_data = datos_encuesta["nucleo_familiar"] #nombre_integrantes
@@ -133,7 +155,7 @@ class EncuestaService:
                     nucleo_familiar_data["id_predio"] = id_predio #hace la relacion con el predio
                     self.NucleoFamiliar_model.insertar(nucleo_familiar_data, session)
 
-                    # 7. Actualizar contador del encuestador
+                    # Actualizar contador del encuestador
                     self.encuestador_model.incrementar_conteo(cedula_encuestador, session)
                     print(f"Encuesta insertada con ID: {id_encuestado}")
                     

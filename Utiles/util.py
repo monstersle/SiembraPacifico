@@ -159,24 +159,33 @@ class Util:
 
     @staticmethod
     def agregar_a_lista_con_otro(datos, campo_inicial, campo_otro):
-        """abre una lista no compara condición, separa por caracter e inserta 
-        el campo y el campo_otro si este existe """
+        """
+        Abre una lista, no compara condición, separa por caracter e inserta 
+        el campo y el campo_otro si este existe.
+        Elimina cualquier término de Util.TERMINOS_OTRO antes de agregar campo_otro.
+        """
         
-        campo_inicial = datos.get(campo_inicial)
-        valor_otro  = datos.get(campo_otro)
+        campo_inicial_valor = datos.get(campo_inicial)
+        valor_otro_valor = datos.get(campo_otro)
         
-        lista = re.split(r'[ ,]+', campo_inicial.strip())
         
+        
+        # Si campo_inicial no tiene valor, no hay nada que procesar inicialmente.
+        if not campo_inicial_valor:
+            return None
+
+        # Divide la cadena inicial en una lista de palabras
+        # Usamos strip() para limpiar espacios extra antes y después.
+        lista = [item.strip() for item in re.split(r'[ ,]+', campo_inicial_valor.strip()) if item.strip()]
+
         if "otro" in lista:
             lista.remove("otro")
-        # if any(opcion in lista for opcion in ["otro", "otra", "otros", "otras"]):
-        #      #for opcion in ["otro", "otra", "otros", "otras"]:
-        #        if opcion in lista:
-        #           lista.remove(opcion)
-        #      lista += re.split(r'[ ,]+', valor_otro.strip()) if valor_otro else []
             lista += re.split(r'[ ,]+', valor_otro.strip())
             
         return lista if lista else None
+        
+        
+        
         
     @staticmethod
     def agregar_si_es_otr(
@@ -187,8 +196,8 @@ class Util:
         campo_oi_na_np_nf: Optional[str] = None,
         campo_otro: Optional[str] = None 
     ) -> Tuple[Optional[Union[str, List[str]]], Optional[str]]:
-        """Esta función inicialmente esta creada para el caso de
-        que hay multiples respuestas con opcion otro.
+        """Esta función inicialmente esta creada para el caso en el que se espera
+        que haya multiples respuestas con opcion otro.
         Este es el caso de la pregunta actividad_predio,
         donde se espera de unos ya preestablecidos y un campo adicional que puede ser:
         oi_a_f, oi_p, oi_na_np_nf, otra... solo sera uno de esos, no varios a la vez.
@@ -229,10 +238,10 @@ class Util:
         detalle_campo_otro: Optional[str] = None
         )->Tuple[str, Optional[Union[List[str], str]], Optional[str]]:
         
-        no = "no"
-        si = "si"
-        
-        """
+        """Esta es con condicion,
+        ejemplo: campo_condicion = "si" o "no",
+
+
         Abre una lista dependiendo de la condición, separa por caracter e inserta 
         el campo y el campo_otro si este existe, manejando "otro/otra" con anidación.
         usado en el caso de fauna predio.

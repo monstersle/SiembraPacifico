@@ -18,7 +18,7 @@ class PredioModel(BaseModel):
             name="idx_id_encuestado_predio"
         )
     
-    def mapeo_predio(self, data: dict):
+    """def mapeo_predio(self, data: dict):
         ubicacion_raw = data.get(f"{self.gpdb}/ubicacion_predio", "").split()
         datos_filtrados_predio = {
             "ubicacion_predio": {
@@ -42,7 +42,7 @@ class PredioModel(BaseModel):
         }
         
         
-        return datos_filtrados_predio
+        return datos_filtrados_predio"""
     
     def mapeo_nucleo_predios(self, data: dict):
         
@@ -67,7 +67,7 @@ class PredioModel(BaseModel):
                                                                                                                                 f"{self.gpc2}/group_informacion_predio/calidad_agua")
                 infraestructura_productiva = util.agregar_a_lista_con_otro                                       (predio_raw,   f"{self.gpc2}/group_informacion_predio/infraestructura_productiva", 
                                                                                                                                 f"{self.gpc2}/group_informacion_predio/otra_infraestructura")
-
+                
                 
                 actividades_productivas = []  # Crear lista de actividades para cada predio
                 datos_predio = {

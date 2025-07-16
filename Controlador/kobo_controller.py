@@ -2,17 +2,18 @@
 
 import os
 import traceback
-from Servicios.imagen_service import ImagenService
+#from Servicios.imagen_service import ImagenService
 from Servicios.encuesta_service import EncuestaService
 from flask import Blueprint, request, jsonify
 import json
 from Modelo.encuestadoModel import EncuestadoModel
 from Modelo.encuestadorModel import EncuestadorModel
-from Modelo.foto_documentoModel import FotoDocumentoModel
+#from Modelo.foto_documentoModel import FotoDocumentoModel
 from Modelo.predioModel import PredioModel
 from Modelo.integrantesModel import IntegrantesModel
 from Modelo.actividadModel import ActividadModel
 from Modelo.actividad_generalModel import ActividadGeneralModel
+from Modelo.predio_generalModel import PredioGeneralModel
 from Modelo.ViviendaModel import viviendaModel
 from Modelo.economia_familiarModel import EconomiaFamiliarModel
 from Modelo.nucleo_familiarModel import NucleoFamiliarModel
@@ -21,14 +22,17 @@ from Modelo.nucleo_familiarModel import NucleoFamiliarModel
 # Definir el blueprint
 encuesta_bp = Blueprint('encuesta_bp', __name__)
 encuesta_service = EncuestaService()
-imagen_service = ImagenService()
+#imagen_service = ImagenService()
 encuestado_model = EncuestadoModel()
 encuestador_model = EncuestadorModel()
+#foto_documento_model = FotoDocumentoModel()
 #foto_documento_model = FotoDocumentoModel()
 predio_model = PredioModel()
 integrantes_model = IntegrantesModel()
 actividad_productiva = ActividadModel()
 actividad_general = ActividadGeneralModel()
+predio_general = PredioGeneralModel()
+
 vivienda_model = viviendaModel()
 economia_familiar_model = EconomiaFamiliarModel()	
 nucleo_familiar_model = NucleoFamiliarModel()
@@ -49,18 +53,24 @@ def recibir_datos():
         cedula_encuestador = encuestador_model.mapeo_encuestador(datos)
         datos_filtrados_encuestado = encuestado_model.mapeo_encuestado(datos)
         #datos_foto = foto_documento_model.mapeo_foto_documento(datos)
+        
+        
+        
         datos_filtrados_predio = predio_model.mapeo_predio(datos)
-        datos_filtrados_integrantes = integrantes_model.mapeo_integrantes(datos)
+        datos_filtrados_nucleo_familiar = nucleo_familiar.mapeo_nucleo_familiar(datos)
         datos_filtrados_nucleo_predios, datos_filtrados_actividades_productivas = predio_model.mapeo_nucleo_predios(datos)
         datos_filtrados_vivienda = vivienda_model.mapeo_vivienda(datos)
         datos_filtrados_economia_familiar = economia_familiar_model.mapeo_economia_familiar(datos)
+        
+        
+        
         datos_filtrados_actividades_general = actividad_general.mapeo_actividad_general(datos)
-        datos_filtrados_nucleo_familiar = nucleo_familiar_model.mapeo_NucleoFamiliar(datos)
         
         #print("URL delantera:", datos_foto["foto_delantera"])
         #print("URL trasera:", datos_foto["foto_trasera"])
         # Procesar imágenes a través del servicio
         """foto_doc_id = None
+
         if datos_foto["foto_delantera"] or datos_foto["foto_trasera"]: 
             id_encuestado = datos_filtrados_encuestado.get("numero_documento")   
             print("####====ID encuestado es :", id_encuestado)        
@@ -75,20 +85,25 @@ def recibir_datos():
         datos_encuesta = {
             "encuestador": cedula_encuestador,
             "encuestado": datos_filtrados_encuestado, 
+            
+            
             "predio": datos_filtrados_predio,
-            "integrantes": datos_filtrados_integrantes,
+            "nucleo_familiar": datos_filtrados_nucleo_familiar,
             #"foto_doc_id": foto_doc_id,
             "nucleo_predios": datos_filtrados_nucleo_predios,
-            "actividades_productivas": datos_filtrados_actividades_productivas,
             "vivienda": datos_filtrados_vivienda,
             "actividades_general": datos_filtrados_actividades_general,
-            "economia_familiar": datos_filtrados_economia_familiar,
-            "nucleo_familiar": datos_filtrados_nucleo_familiar
+            
+            
+            
+            
+            
+            
+            "economia_familiar": datos_filtrados_economia_familiar
             
         }
         # Guardar datos en MongoDB
         resultado = encuesta_service.insertar_encuesta_completa(datos_encuesta)
-        
         
         if "error" in resultado:
             if resultado.get("tipo") == "validacion":
